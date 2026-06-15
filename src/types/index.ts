@@ -1,7 +1,11 @@
+export type SnippetType = 'text' | 'image' | 'both';
+
 export interface Snippet {
   id: string;
+  type: SnippetType;
   title: string;
   content: string;
+  imageUri?: string;
   color: string;
   category: string;
   orderIndex: number;

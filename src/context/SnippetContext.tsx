@@ -10,6 +10,7 @@ import React, {
 import type { Snippet, SnippetFormData } from '../types';
 import { SnippetStorage } from '../storage/SnippetStorage';
 import { syncWidgetData } from '../services/WidgetBridge';
+import { deleteSnippetImage } from '../utils/imageStorage';
 
 interface SnippetContextValue {
   snippets: Snippet[];
@@ -54,8 +55,12 @@ export function SnippetProvider({ children }: { children: React.ReactNode }) {
 
   const updateSnippet = useCallback(
     (id: string, form: SnippetFormData): Snippet | null => {
+      const old = SnippetStorage.getAll().find((s) => s.id === id);
       const updated = SnippetStorage.update(id, form);
       if (!updated) return null;
+      if (old?.imageUri && old.imageUri !== updated.imageUri) {
+        void deleteSnippetImage(old.imageUri);
+      }
       setSnippets((prev) => {
         const next = prev.map((s) => (s.id === id ? updated : s));
         void syncWidgetData(next);
@@ -67,7 +72,10 @@ export function SnippetProvider({ children }: { children: React.ReactNode }) {
   );
 
   const deleteSnippet = useCallback((id: string): void => {
-    SnippetStorage.delete(id);
+    const deleted = SnippetStorage.delete(id);
+    if (deleted?.imageUri) {
+      void deleteSnippetImage(deleted.imageUri);
+    }
     setSnippets((prev) => {
       const next = prev.filter((s) => s.id !== id);
       void syncWidgetData(next);

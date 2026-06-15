@@ -15,12 +15,14 @@ export async function syncWidgetData(snippets: Snippet[]): Promise<void> {
     const recent = snippets
       .slice()
       .sort((a, b) => b.dateCreated - a.dateCreated)
-      .map(({ id, title, content, color, category }) => ({
+      .map(({ id, title, content, color, category, type, imageUri }) => ({
         id,
         title,
         content,
         color,
         category,
+        type: type ?? 'text',
+        imageUri,
       }));
 
     await WidgetUpdate.updateSnippets(JSON.stringify(recent));

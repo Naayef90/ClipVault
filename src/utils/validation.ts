@@ -21,11 +21,21 @@ export function validateSnippetForm(data: SnippetFormData): ValidationResult {
     errors.title = `Title must be ${MAX_TITLE_LENGTH} characters or fewer.`;
   }
 
-  const content = data.content.trim();
-  if (!content) {
-    errors.content = 'Content is required.';
-  } else if (content.length > MAX_CONTENT_LENGTH) {
-    errors.content = `Content must be ${MAX_CONTENT_LENGTH} characters or fewer.`;
+  const type = data.type ?? 'text';
+
+  if (type === 'text' || type === 'both') {
+    const content = data.content.trim();
+    if (!content) {
+      errors.content = 'Content is required.';
+    } else if (content.length > MAX_CONTENT_LENGTH) {
+      errors.content = `Content must be ${MAX_CONTENT_LENGTH} characters or fewer.`;
+    }
+  }
+
+  if (type === 'image' || type === 'both') {
+    if (!data.imageUri?.trim()) {
+      errors.imageUri = 'Please select an image.';
+    }
   }
 
   if (!SNIPPET_ACCENT_COLORS.includes(data.color as typeof SNIPPET_ACCENT_COLORS[number])) {
@@ -47,15 +57,18 @@ export function validateSnippetForm(data: SnippetFormData): ValidationResult {
 export function isValidSnippet(value: unknown): value is Snippet {
   if (typeof value !== 'object' || value === null) return false;
   const obj = value as Record<string, unknown>;
-  return (
-    typeof obj.id === 'string' &&
-    typeof obj.title === 'string' &&
-    typeof obj.content === 'string' &&
-    typeof obj.color === 'string' &&
-    typeof obj.category === 'string' &&
-    typeof obj.orderIndex === 'number' &&
-    typeof obj.dateCreated === 'number'
-  );
+  if (
+    typeof obj.id !== 'string' ||
+    typeof obj.title !== 'string' ||
+    typeof obj.content !== 'string' ||
+    typeof obj.color !== 'string' ||
+    typeof obj.category !== 'string' ||
+    typeof obj.orderIndex !== 'number' ||
+    typeof obj.dateCreated !== 'number'
+  ) return false;
+  if (obj.type !== undefined && !['text', 'image', 'both'].includes(obj.type as string)) return false;
+  if (obj.imageUri !== undefined && typeof obj.imageUri !== 'string') return false;
+  return true;
 }
 
 export function parseSnippetArray(raw: string | undefined): Snippet[] {
@@ -63,7 +76,9 @@ export function parseSnippetArray(raw: string | undefined): Snippet[] {
   try {
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(isValidSnippet);
+    return parsed
+      .filter(isValidSnippet)
+      .map((s) => ({ ...s, type: s.type ?? 'text' }));
   } catch {
     return [];
   }

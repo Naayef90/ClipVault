@@ -6,7 +6,7 @@ interface SnippetWidgetProps {
   snippets: Snippet[];
 }
 
-function WidgetRow({ snippet }: { snippet: Snippet }) {
+function TextRow({ snippet }: { snippet: Snippet }) {
   return (
     <FlexWidget
       style={{
@@ -18,7 +18,12 @@ function WidgetRow({ snippet }: { snippet: Snippet }) {
         backgroundColor: '#FFFFFF',
       }}
       clickAction="COPY_SNIPPET"
-      clickActionData={{ snippetId: snippet.id, content: snippet.content }}
+      clickActionData={{
+        snippetId: snippet.id,
+        type: 'text',
+        title: snippet.title,
+        content: snippet.content,
+      }}
     >
       <FlexWidget
         style={{
@@ -29,7 +34,7 @@ function WidgetRow({ snippet }: { snippet: Snippet }) {
           marginRight: 10,
         }}
       />
-      <FlexWidget style={{ flex: 1, flexDirection: 'column' }}>
+      <FlexWidget style={{ flex: 1, flexDirection: 'column', justifyContent: 'center' }}>
         <TextWidget
           text={snippet.title}
           style={{ fontSize: 13, fontWeight: '700', color: '#1C1B1F' }}
@@ -44,6 +49,105 @@ function WidgetRow({ snippet }: { snippet: Snippet }) {
       <TextWidget text="📋" style={{ fontSize: 14, marginLeft: 6 }} />
     </FlexWidget>
   );
+}
+
+function ImageRow({ snippet }: { snippet: Snippet }) {
+  return (
+    <FlexWidget
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 10,
+        paddingVertical: 8,
+        width: 'match_parent',
+        backgroundColor: '#FFFFFF',
+      }}
+      clickAction="COPY_SNIPPET"
+      clickActionData={{
+        snippetId: snippet.id,
+        type: 'image',
+        title: snippet.title,
+        imageUri: snippet.imageUri ?? '',
+      }}
+    >
+      <FlexWidget
+        style={{
+          width: 3,
+          height: 32,
+          borderRadius: 2,
+          backgroundColor: snippet.color as `#${string}`,
+          marginRight: 10,
+        }}
+      />
+      <FlexWidget style={{ flex: 1, flexDirection: 'column', justifyContent: 'center' }}>
+        <TextWidget
+          text={snippet.title}
+          style={{ fontSize: 13, fontWeight: '700', color: '#1C1B1F' }}
+          maxLines={1}
+        />
+        <TextWidget
+          text="📷 Image"
+          style={{ fontSize: 11, color: '#49454F' }}
+          maxLines={1}
+        />
+      </FlexWidget>
+      <TextWidget text="📋" style={{ fontSize: 14, marginLeft: 6 }} />
+    </FlexWidget>
+  );
+}
+
+function BothRow({ snippet }: { snippet: Snippet }) {
+  return (
+    <FlexWidget
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 10,
+        paddingVertical: 8,
+        width: 'match_parent',
+        backgroundColor: '#FFFFFF',
+      }}
+      clickAction="COPY_SNIPPET"
+      clickActionData={{
+        snippetId: snippet.id,
+        type: 'both',
+        title: snippet.title,
+        content: snippet.content,
+        imageUri: snippet.imageUri ?? '',
+      }}
+    >
+      <FlexWidget
+        style={{
+          width: 3,
+          height: 32,
+          borderRadius: 2,
+          backgroundColor: snippet.color as `#${string}`,
+          marginRight: 10,
+        }}
+      />
+      <FlexWidget style={{ flex: 1, flexDirection: 'column', justifyContent: 'center' }}>
+        <TextWidget
+          text={snippet.title}
+          style={{ fontSize: 13, fontWeight: '700', color: '#1C1B1F' }}
+          maxLines={1}
+        />
+        <TextWidget
+          text={snippet.content}
+          style={{ fontSize: 11, color: '#49454F' }}
+          maxLines={1}
+        />
+      </FlexWidget>
+      <TextWidget text="📷" style={{ fontSize: 12, marginLeft: 4 }} />
+      <TextWidget text="📋" style={{ fontSize: 14, marginLeft: 4 }} />
+    </FlexWidget>
+  );
+}
+
+function WidgetRow({ snippet }: { snippet: Snippet }) {
+  const type = snippet.type ?? 'text';
+  if (type === 'image') return <ImageRow snippet={snippet} />;
+  if (type === 'both')  return <BothRow  snippet={snippet} />;
+  return <TextRow snippet={snippet} />;
 }
 
 function Divider() {

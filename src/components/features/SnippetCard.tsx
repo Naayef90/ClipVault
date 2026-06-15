@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
 import {
+  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -83,9 +84,17 @@ export const SnippetCard = React.memo(function SnippetCard({
             numberOfLines={1}
             ellipsizeMode="tail"
           >
-            {snippet.content}
+            {snippet.type === 'image' ? '📷 Image' : snippet.content}
           </Text>
         </View>
+
+        {(snippet.type === 'image' || snippet.type === 'both') && snippet.imageUri && (
+          <Image
+            source={{ uri: snippet.imageUri }}
+            style={styles.thumbnail}
+            resizeMode="cover"
+          />
+        )}
 
         <TouchableOpacity
           onPress={handleCopy}
@@ -106,11 +115,20 @@ export const SnippetCard = React.memo(function SnippetCard({
       {/* ── Expanded section ── */}
       {expanded && (
         <>
-          {/* Full content preview */}
+          {/* Full content / image preview */}
           <View style={[styles.contentBox, { backgroundColor: `${snippet.color}0D`, borderTopColor: `${snippet.color}33` }]}>
-            <Text style={[styles.contentText, { color: colors.onSurface }]}>
-              {snippet.content}
-            </Text>
+            {(snippet.type === 'text' || snippet.type === 'both') && (
+              <Text style={[styles.contentText, { color: colors.onSurface }]}>
+                {snippet.content}
+              </Text>
+            )}
+            {(snippet.type === 'image' || snippet.type === 'both') && snippet.imageUri && (
+              <Image
+                source={{ uri: snippet.imageUri }}
+                style={styles.expandedImage}
+                resizeMode="contain"
+              />
+            )}
           </View>
 
           {/* Action bar */}
@@ -210,14 +228,27 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
 
+  thumbnail: {
+    width: 44,
+    height: 44,
+    borderRadius: 6,
+    marginRight: 6,
+    flexShrink: 0,
+  },
   contentBox: {
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderTopWidth: 1,
+    gap: 8,
   },
   contentText: {
     fontSize: 13,
     lineHeight: 20,
+  },
+  expandedImage: {
+    width: '100%',
+    height: 160,
+    borderRadius: 6,
   },
 
   actionBar: {

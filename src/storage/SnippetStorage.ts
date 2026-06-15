@@ -27,8 +27,10 @@ export const SnippetStorage = {
     const maxOrder = all.reduce((m, s) => Math.max(m, s.orderIndex), -1);
     const snippet: Snippet = {
       id: await generateSecureId(),
+      type: form.type ?? 'text',
       title: form.title.trim(),
       content: form.content.trim(),
+      imageUri: form.imageUri,
       color: form.color,
       category: form.category.trim() || 'General',
       orderIndex: maxOrder + 1,
@@ -44,8 +46,10 @@ export const SnippetStorage = {
     if (idx === -1) return null;
     const updated: Snippet = {
       ...all[idx],
+      type: form.type ?? 'text',
       title: form.title.trim(),
       content: form.content.trim(),
+      imageUri: form.imageUri,
       color: form.color,
       category: form.category.trim() || 'General',
     };
@@ -54,13 +58,14 @@ export const SnippetStorage = {
     return updated;
   },
 
-  delete(id: string): boolean {
+  delete(id: string): Snippet | null {
     const all = readAll();
+    const target = all.find((s) => s.id === id) ?? null;
     const filtered = all.filter((s) => s.id !== id);
-    if (filtered.length === all.length) return false;
+    if (filtered.length === all.length) return null;
     const reindexed = filtered.map((s, i) => ({ ...s, orderIndex: i }));
     writeAll(reindexed);
-    return true;
+    return target;
   },
 
   reorder(orderedIds: string[]): void {

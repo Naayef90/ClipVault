@@ -6,6 +6,12 @@
       "runtimeExecutable": "npx",
       "runtimeArgs": ["serve", "preview", "-l", "3131", "--no-clipboard"],
       "port": 3131
+    },
+    {
+      "name": "feature-graphic",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "assets", "-l", "3132", "--no-clipboard"],
+      "port": 3132
     }
   ]
 }

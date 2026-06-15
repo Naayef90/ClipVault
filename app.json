@@ -22,8 +22,7 @@
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.READ_CONTACTS",
-        "android.permission.CAMERA"
+        "android.permission.READ_CONTACTS"
       ],
       "minSdkVersion": 24,
       "targetSdkVersion": 35,
@@ -36,6 +35,13 @@
     },
     "plugins": [
       "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose images to attach to your snippets.",
+          "cameraPermission": "Take a photo to attach to your snippet."
+        }
+      ],
       [
         "react-native-google-mobile-ads",
         {

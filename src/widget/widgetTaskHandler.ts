@@ -1,8 +1,11 @@
 import { registerWidgetTaskHandler, requestWidgetUpdate } from 'react-native-android-widget';
 import * as Clipboard from 'expo-clipboard';
+import * as FileSystem from 'expo-file-system';
 import { MMKV } from 'react-native-mmkv';
 import { parseSnippetArray } from '../utils/validation';
+import { AndroidToast, LaunchActivity } from '../utils/nativeModules';
 import { SnippetWidget } from './SnippetWidget';
+import type { SnippetType } from '../types';
 
 const WIDGET_SNIPPETS_KEY = 'widget_snippets_v1';
 
@@ -32,8 +35,40 @@ async function refreshWidget() {
 
 registerWidgetTaskHandler(async (event) => {
   if (event.widgetAction === 'WIDGET_CLICK' && event.clickAction === 'COPY_SNIPPET') {
-    const data = event.clickActionData as { content?: string } | undefined;
-    if (data?.content) await Clipboard.setStringAsync(data.content);
+    const data = event.clickActionData as {
+      snippetId?: string;
+      type?: SnippetType;
+      title?: string;
+      content?: string;
+      imageUri?: string;
+    } | undefined;
+
+    const type = data?.type ?? 'text';
+
+    if (type === 'text') {
+      if (data?.content) {
+        await Clipboard.setStringAsync(data.content);
+        AndroidToast.show('Copied!');
+      }
+    } else if (type === 'image') {
+      if (data?.imageUri) {
+        try {
+          const b64 = await FileSystem.readAsStringAsync(data.imageUri, {
+            encoding: FileSystem.EncodingType.Base64,
+          });
+          await Clipboard.setImageAsync(b64);
+          AndroidToast.show('Image copied!');
+        } catch {
+          AndroidToast.show('Failed to copy image');
+        }
+      }
+    } else if (type === 'both') {
+      LaunchActivity.openCopyChoice({
+        title:    data?.title    ?? '',
+        content:  data?.content  ?? '',
+        imageUri: data?.imageUri ?? '',
+      });
+    }
     return;
   }
 

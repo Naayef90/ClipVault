@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import {
   Alert,
-  Platform,
   Pressable,
   StatusBar,
   StyleSheet,
@@ -9,6 +8,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Snippet, SnippetFormData } from '../types';
 import { useSnippets } from '../context/SnippetContext';
@@ -18,11 +18,14 @@ import { useClipboardManager } from '../hooks/useClipboardManager';
 import { useSnackbar } from '../hooks/useSnackbar';
 import { SnippetGrid } from '../components/features/SnippetGrid';
 import { SnippetFormModal } from '../components/features/SnippetFormModal';
+import { CopyChoiceModal } from '../components/features/CopyChoiceModal';
 import { BannerAdContainer } from '../components/features/BannerAdContainer';
 import { SnackbarHost } from '../components/common/SnackbarHost';
 import AdScheduler from '../services/AdScheduler';
 import { SettingsScreen } from './SettingsScreen';
 import { SurfaceLevel1 } from '../utils/theme';
+import { readImageAsBase64 } from '../utils/imageStorage';
+import { LaunchActivity } from '../utils/nativeModules';
 
 export function HomeScreen() {
   const { colors } = useTheme();
@@ -32,26 +35,73 @@ export function HomeScreen() {
   const { copyToClipboard } = useClipboardManager();
   const { current: snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
-  const [formVisible,     setFormVisible]     = useState(false);
-  const [settingsVisible, setSettingsVisible] = useState(false);
-  const [editTarget,      setEditTarget]      = useState<Snippet | null>(null);
-  const [search,          setSearch]          = useState('');
+  const [formVisible,       setFormVisible]       = useState(false);
+  const [settingsVisible,   setSettingsVisible]   = useState(false);
+  const [editTarget,        setEditTarget]        = useState<Snippet | null>(null);
+  const [search,            setSearch]            = useState('');
+  const [copyTarget,        setCopyTarget]        = useState<Snippet | null>(null);
 
   const filtered = search.trim()
     ? snippets.filter(
         s =>
           s.title.toLowerCase().includes(search.toLowerCase()) ||
-          s.content.toLowerCase().includes(search.toLowerCase()),
+          s.content.toLowerCase().includes(search.toLowerCase()) ||
+          s.category.toLowerCase().includes(search.toLowerCase()),
       )
     : snippets;
 
+  const copyImageByUri = useCallback(async (snippet: Snippet) => {
+    if (!snippet.imageUri) return;
+    try {
+      const b64 = await readImageAsBase64(snippet.imageUri);
+      await Clipboard.setImageAsync(b64);
+      await showSnackbar(`"${snippet.title}" image copied`, 'success');
+    } catch {
+      await showSnackbar('Failed to copy image.', 'error');
+    }
+  }, [showSnackbar]);
+
   const handleCopy = useCallback(async (snippet: Snippet) => {
+    const type = snippet.type ?? 'text';
+
+    if (type === 'both') {
+      setCopyTarget(snippet);
+      return;
+    }
+
+    if (type === 'image' && snippet.imageUri) {
+      await copyImageByUri(snippet);
+      return;
+    }
+
     const result = await copyToClipboard(snippet.content);
     await showSnackbar(
       result.success ? `"${snippet.title}" copied` : result.error ?? 'Copy failed.',
       result.success ? 'success' : 'error',
     );
-  }, [copyToClipboard, showSnackbar]);
+  }, [copyToClipboard, copyImageByUri, showSnackbar]);
+
+  const handleCopyText = useCallback(async () => {
+    if (!copyTarget) return;
+    const result = await copyToClipboard(copyTarget.content);
+    await showSnackbar(
+      result.success ? `"${copyTarget.title}" text copied` : result.error ?? 'Copy failed.',
+      result.success ? 'success' : 'error',
+    );
+  }, [copyTarget, copyToClipboard, showSnackbar]);
+
+  const handleCopyImage = useCallback(async () => {
+    if (!copyTarget) return;
+    await copyImageByUri(copyTarget);
+  }, [copyTarget, copyImageByUri]);
+
+  const handleShare = useCallback(() => {
+    if (!copyTarget) return;
+    LaunchActivity.shareSnippet({
+      content:  copyTarget.content,
+      imageUri: copyTarget.imageUri ?? '',
+    });
+  }, [copyTarget]);
 
   const handleDelete = useCallback((snippet: Snippet) => {
     Alert.alert('Delete Snippet', `Delete "${snippet.title}"? This cannot be undone.`, [
@@ -100,12 +150,11 @@ export function HomeScreen() {
     ]);
   }, [purchaseAdsRemoval, showSnackbar]);
 
-  // Safe top padding — accounts for status bar on all Android devices
-  const topPad = Platform.OS === 'android'
-    ? (StatusBar.currentHeight ?? insets.top ?? 24)
-    : insets.top;
+  // Safe top padding — under Android 15 edge-to-edge the window draws behind the
+  // status bar, so use the largest reliable inset to keep content clear of it.
+  const topPad = Math.max(insets.top, StatusBar.currentHeight ?? 0, 24);
 
-  const fabBottom = 74;
+  const fabBottom = 74 + insets.bottom;
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
@@ -186,7 +235,7 @@ export function HomeScreen() {
       </View>
 
       {/* ── Bottom Banner Ad ────────────────────────────────────────── */}
-      <View style={[styles.bottomBanner, { backgroundColor: colors.background }]}>
+      <View style={[styles.bottomBanner, { backgroundColor: colors.background, paddingBottom: insets.bottom + 4 }]}>
         <BannerAdContainer />
       </View>
 
@@ -208,6 +257,14 @@ export function HomeScreen() {
         onSubmit={handleFormSubmit}
         onCancel={() => setFormVisible(false)}
       />
+      <CopyChoiceModal
+        visible={copyTarget !== null}
+        title={copyTarget?.title ?? ''}
+        onCopyText={handleCopyText}
+        onCopyImage={handleCopyImage}
+        onShare={handleShare}
+        onDismiss={() => setCopyTarget(null)}
+      />
       <SettingsScreen
         visible={settingsVisible}
         onClose={() => setSettingsVisible(false)}
@@ -215,7 +272,7 @@ export function HomeScreen() {
       <SnackbarHost
         current={snackbar}
         onDismiss={dismissSnackbar}
-        bottomOffset={isAdsRemoved ? 80 : 134}
+        bottomOffset={(isAdsRemoved ? 80 : 134) + insets.bottom}
       />
     </View>
   );

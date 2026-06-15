@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Alert,
+  Image,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -10,7 +12,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { Snippet, SnippetFormData } from '../../types';
+import type { Snippet, SnippetFormData, SnippetType } from '../../types';
 import {
   MAX_CATEGORY_LENGTH,
   MAX_CONTENT_LENGTH,
@@ -24,6 +26,11 @@ import { RippleButton } from '../common/RippleButton';
 import { ColorPicker } from '../common/ColorPicker';
 import { validateSnippetForm, type ValidationResult } from '../../utils/validation';
 import { SurfaceLevel2, SurfaceLevel3 } from '../../utils/theme';
+import {
+  saveSnippetImage,
+  pickImageFromGallery,
+  pickImageFromCamera,
+} from '../../utils/imageStorage';
 
 interface SnippetFormModalProps {
   visible: boolean;
@@ -32,9 +39,17 @@ interface SnippetFormModalProps {
   onCancel: () => void;
 }
 
+const TYPE_OPTIONS: { label: string; value: SnippetType }[] = [
+  { label: 'Text',  value: 'text'  },
+  { label: 'Image', value: 'image' },
+  { label: 'Both',  value: 'both'  },
+];
+
 const EMPTY_FORM: SnippetFormData = {
+  type: 'text',
   title: '',
   content: '',
+  imageUri: undefined,
   color: SNIPPET_ACCENT_COLORS[0],
   category: 'General',
 };
@@ -55,8 +70,10 @@ export function SnippetFormModal({
     if (visible) {
       if (editTarget) {
         setForm({
+          type: editTarget.type ?? 'text',
           title: editTarget.title,
           content: editTarget.content,
+          imageUri: editTarget.imageUri,
           color: editTarget.color,
           category: editTarget.category,
         });
@@ -91,7 +108,35 @@ export function SnippetFormModal({
     [errors],
   );
 
+  const handlePickImage = useCallback(() => {
+    Alert.alert('Choose Image Source', undefined, [
+      {
+        text: 'Camera',
+        onPress: async () => {
+          const uri = await pickImageFromCamera();
+          if (uri) {
+            const saved = await saveSnippetImage(uri);
+            setField('imageUri', saved);
+          }
+        },
+      },
+      {
+        text: 'Gallery',
+        onPress: async () => {
+          const uri = await pickImageFromGallery();
+          if (uri) {
+            const saved = await saveSnippetImage(uri);
+            setField('imageUri', saved);
+          }
+        },
+      },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  }, [setField]);
+
   const isEditing = editTarget !== null;
+  const showContent = form.type === 'text' || form.type === 'both';
+  const showImage   = form.type === 'image' || form.type === 'both';
 
   return (
     <Modal
@@ -138,6 +183,53 @@ export function SnippetFormModal({
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
+          {/* Type selector */}
+          <View style={styles.section}>
+            <Text style={[styles.sectionLabel, { color: colors.onSurfaceVariant }]}>
+              Type
+            </Text>
+            <View style={styles.typeSelector}>
+              {TYPE_OPTIONS.map((opt) => {
+                const active = form.type === opt.value;
+                return (
+                  <Pressable
+                    key={opt.value}
+                    onPress={() => setField('type', opt.value)}
+                    android_ripple={{ color: `${form.color}40` }}
+                    style={[
+                      styles.typeOption,
+                      {
+                        backgroundColor: active ? form.color : SurfaceLevel3,
+                        borderColor: active ? form.color : colors.outlineVariant,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.typeOptionText,
+                        { color: active ? '#FFFFFF' : colors.onSurfaceVariant },
+                      ]}
+                    >
+                      {opt.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            {form.type === 'both' && (
+              <View style={styles.infoNote}>
+                <Text style={styles.infoNoteIcon}>ℹ️</Text>
+                <Text style={[styles.infoNoteText, { color: colors.onSurfaceVariant }]}>
+                  Android's clipboard can only hold one type of data at a time, so
+                  text and image can't be copied together. When you tap Copy, you'll
+                  get a <Text style={styles.infoNoteEmphasis}>Share</Text> option that
+                  sends both the text and image together.
+                </Text>
+              </View>
+            )}
+          </View>
+
           {/* Title */}
           <AppTextInput
             label="Title"
@@ -151,20 +243,53 @@ export function SnippetFormModal({
             autoFocus={!isEditing}
           />
 
-          {/* Content */}
-          <AppTextInput
-            ref={contentRef}
-            label="Content"
-            value={form.content}
-            onChangeText={(v) => setField('content', v)}
-            maxLength={MAX_CONTENT_LENGTH}
-            error={errors.content}
-            placeholder="Paste or type the text you want to copy repeatedly..."
-            multiline
-            numberOfLines={6}
-            style={styles.contentInput}
-            returnKeyType="default"
-          />
+          {/* Content — text and both only */}
+          {showContent && (
+            <AppTextInput
+              ref={contentRef}
+              label="Content"
+              value={form.content}
+              onChangeText={(v) => setField('content', v)}
+              maxLength={MAX_CONTENT_LENGTH}
+              error={errors.content}
+              placeholder="Paste or type the text you want to copy repeatedly..."
+              multiline
+              numberOfLines={6}
+              style={styles.contentInput}
+              returnKeyType="default"
+            />
+          )}
+
+          {/* Image picker — image and both only */}
+          {showImage && (
+            <View style={styles.section}>
+              <Text style={[styles.sectionLabel, { color: colors.onSurfaceVariant }]}>
+                Image
+              </Text>
+              <RippleButton label="Choose Image" onPress={handlePickImage} />
+              {errors.imageUri && (
+                <Text style={[styles.errorText, { color: colors.error }]}>
+                  {errors.imageUri}
+                </Text>
+              )}
+              {form.imageUri && (
+                <View style={styles.imagePreviewWrap}>
+                  <Image
+                    source={{ uri: form.imageUri }}
+                    style={styles.imagePreview}
+                    resizeMode="cover"
+                  />
+                  <Pressable
+                    onPress={() => setField('imageUri', undefined)}
+                    style={styles.imageRemoveBtn}
+                    hitSlop={8}
+                  >
+                    <Text style={styles.imageRemoveBtnText}>✕</Text>
+                  </Pressable>
+                </View>
+              )}
+            </View>
+          )}
 
           {/* Color */}
           <View style={styles.section}>
@@ -254,12 +379,26 @@ export function SnippetFormModal({
                 <Text style={[styles.previewTitle, { color: colors.onSurface }]}>
                   {form.title || 'Untitled'}
                 </Text>
-                <Text
-                  style={[styles.previewContent, { color: colors.onSurfaceVariant }]}
-                  numberOfLines={3}
-                >
-                  {form.content || '(empty)'}
-                </Text>
+                {showContent && (
+                  <Text
+                    style={[styles.previewContent, { color: colors.onSurfaceVariant }]}
+                    numberOfLines={3}
+                  >
+                    {form.content || '(empty)'}
+                  </Text>
+                )}
+                {showImage && form.imageUri && (
+                  <Image
+                    source={{ uri: form.imageUri }}
+                    style={styles.previewImage}
+                    resizeMode="cover"
+                  />
+                )}
+                {showImage && !form.imageUri && (
+                  <Text style={[styles.previewContent, { color: colors.onSurfaceVariant }]}>
+                    📷 No image selected
+                  </Text>
+                )}
               </View>
             </View>
           )}
@@ -278,7 +417,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingTop: 16, // overridden inline with safe area inset
+    paddingTop: 16,
     paddingBottom: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
@@ -303,6 +442,44 @@ const styles = StyleSheet.create({
     padding: 20,
     gap: 20,
     paddingBottom: 48,
+  },
+  typeSelector: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  typeOption: {
+    flex: 1,
+    paddingVertical: 9,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  typeOptionText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  infoNote: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 10,
+    padding: 12,
+    borderRadius: 10,
+    backgroundColor: 'rgba(249,115,22,0.10)',
+    borderWidth: 1,
+    borderColor: 'rgba(249,115,22,0.30)',
+  },
+  infoNoteIcon: {
+    fontSize: 14,
+    lineHeight: 19,
+  },
+  infoNoteText: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 18,
+  },
+  infoNoteEmphasis: {
+    fontWeight: '700',
+    color: '#F97316',
   },
   contentInput: {
     minHeight: 120,
@@ -335,6 +512,31 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 2,
   },
+  imagePreviewWrap: {
+    alignSelf: 'flex-start',
+    position: 'relative',
+  },
+  imagePreview: {
+    width: 120,
+    height: 120,
+    borderRadius: 8,
+  },
+  imageRemoveBtn: {
+    position: 'absolute',
+    top: -8,
+    right: -8,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#E85D5D',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  imageRemoveBtnText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '700',
+  },
   preview: {
     borderLeftWidth: 4,
     borderRadius: 4,
@@ -348,5 +550,10 @@ const styles = StyleSheet.create({
   previewContent: {
     fontSize: 13,
     lineHeight: 18,
+  },
+  previewImage: {
+    width: '100%',
+    height: 80,
+    borderRadius: 4,
   },
 });
