@@ -235,49 +235,41 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
                 disabled={loading === 'ads'}
               />
             )}
-          </View>
-
-          {/* ── Connectivity ─────────────────────────────────────────── */}
-          <SectionHeader title="CONNECTIVITY" colors={colors} />
-          <View style={[styles.card, { backgroundColor: SurfaceLevel3 }]}>
-            <View style={[styles.widgetInfo, { backgroundColor: `${colors.primary}08`, borderColor: colors.outlineVariant }]}>
-              <Text style={[styles.widgetInfoTitle, { color: colors.onSurface }]}>
-                {isAdsRemoved ? '✅  Offline access enabled' : '🌐  Internet required'}
-              </Text>
-              <Text style={[styles.widgetInfoBody, { color: colors.onSurfaceVariant }]}>
-                {isAdsRemoved
-                  ? 'You have the ad-free upgrade. ClipVault works fully offline — no connection needed to open the app.'
-                  : 'ClipVault requires an active internet connection to run. Purchase "Remove Ads" above to unlock full offline use.'}
-              </Text>
-            </View>
+            <Divider colors={colors} />
+            <SettingsRow
+              icon={isAdsRemoved ? '✅' : '🌐'}
+              label={isAdsRemoved ? 'Offline Access' : 'Internet Required'}
+              sublabel={
+                isAdsRemoved
+                  ? 'App works without an internet connection'
+                  : 'Remove Ads to unlock full offline use'
+              }
+              disabled
+            />
           </View>
 
           {/* ── Widget ───────────────────────────────────────────────── */}
           <SectionHeader title="HOME SCREEN WIDGET" colors={colors} />
           <View style={[styles.card, { backgroundColor: SurfaceLevel3 }]}>
-            <View style={[styles.widgetInfo, { backgroundColor: `${colors.primary}08`, borderColor: colors.outlineVariant }]}>
-              <Text style={[styles.widgetInfoTitle, { color: colors.onSurface }]}>
-                2 widget sizes available
-              </Text>
-              <Text style={[styles.widgetInfoBody, { color: colors.onSurfaceVariant }]}>
-                Long-press any empty area on your home screen → tap{' '}
-                <Text style={{ fontWeight: '700', color: colors.onSurface }}>"Widgets"</Text>
-                {' '}→ search for{' '}
-                <Text style={{ fontWeight: '700', color: colors.onSurface }}>"ClipVault"</Text>
-              </Text>
-              <View style={styles.widgetSizes}>
-                {[
-                  { name: 'Slim',     cells: '3×1', desc: 'Scrollable', emoji: '▬' },
-                  { name: 'Standard', cells: '3×2', desc: 'Scrollable', emoji: '▭' },
-                ].map(size => (
-                  <View key={size.name} style={[styles.sizeChip, { backgroundColor: SurfaceLevel1, borderColor: colors.outlineVariant }]}>
-                    <Text style={{ fontSize: 18 }}>{size.emoji}</Text>
-                    <Text style={[styles.sizeName,  { color: colors.onSurface }]}>{size.name}</Text>
-                    <Text style={[styles.sizeCells, { color: colors.onSurfaceVariant }]}>{size.cells}</Text>
-                    <Text style={[styles.sizeCount, { color: colors.onSurfaceVariant }]}>{size.desc}</Text>
-                  </View>
-                ))}
-              </View>
+            <SettingsRow
+              icon="🟦"
+              label="2 sizes available"
+              sublabel={'Long-press home screen → "Widgets" → search "ClipVault"'}
+              disabled
+            />
+            <Divider colors={colors} />
+            <View style={[styles.widgetSizesRow, { paddingHorizontal: 16, paddingVertical: 12 }]}>
+              {[
+                { name: 'Slim',     cells: '3×1', emoji: '▬' },
+                { name: 'Standard', cells: '3×2', emoji: '▭' },
+              ].map(size => (
+                <View key={size.name} style={[styles.sizeChip, { backgroundColor: SurfaceLevel1, borderColor: colors.outlineVariant }]}>
+                  <Text style={{ fontSize: 18 }}>{size.emoji}</Text>
+                  <Text style={[styles.sizeName, { color: colors.onSurface }]}>{size.name}</Text>
+                  <Text style={[styles.sizeCells, { color: colors.onSurfaceVariant }]}>{size.cells}</Text>
+                  <Text style={[styles.sizeCount, { color: colors.onSurfaceVariant }]}>Scrollable</Text>
+                </View>
+              ))}
             </View>
           </View>
 
@@ -382,10 +374,7 @@ const styles = StyleSheet.create({
   rowValue: { fontSize: 13, fontWeight: '500' },
   rowChevron: { fontSize: 20, fontWeight: '300' },
   divider: { height: StyleSheet.hairlineWidth, marginLeft: 58 },
-  widgetInfo: { margin: 12, borderRadius: 10, borderWidth: 1, padding: 14, gap: 10 },
-  widgetInfoTitle: { fontSize: 14, fontWeight: '700' },
-  widgetInfoBody: { fontSize: 13, lineHeight: 19 },
-  widgetSizes: { flexDirection: 'row', gap: 8, marginTop: 4 },
+  widgetSizesRow: { flexDirection: 'row', gap: 8 },
   sizeChip: { flex: 1, alignItems: 'center', borderRadius: 10, borderWidth: 1, paddingVertical: 10, gap: 3 },
   sizeName:  { fontSize: 12, fontWeight: '700' },
   sizeCells: { fontSize: 10 },
