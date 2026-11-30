@@ -37,12 +37,6 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const applyAdsRemoved = useCallback(() => {
-    BillingStorage.setIsAdsRemoved(true);
-    setIsAdsRemoved(true);
-    AdScheduler.getInstance().disable();
-  }, []);
-
   const purchaseAdsRemoval = useCallback(async (): Promise<void> => {
     throw new Error('In-app purchases are not yet available.');
   }, []);

@@ -4,7 +4,6 @@ import { MMKV } from 'react-native-mmkv';
 // secrets, so encryption adds no meaningful security but was causing data loss
 // when the SecureStore key became inaccessible across launches on Android.
 const DB_ID = 'clipboard_snippets_db_plain';
-const LEGACY_ENCRYPTED_ID = 'clipboard_snippets_db';
 const LEGACY_FALLBACK_ID = 'clipboard_snippets_db_fallback';
 const SNIPPETS_KEY = 'user_snippets_v1';
 

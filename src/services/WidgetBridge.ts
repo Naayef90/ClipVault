@@ -1,31 +1,37 @@
-import { NativeModules, Platform } from 'react-native';
+import { Platform } from 'react-native';
+import { MMKV } from 'react-native-mmkv';
+import { requestWidgetUpdate } from 'react-native-android-widget';
 import type { Snippet } from '../types';
+import { SnippetWidget } from '../widget/SnippetWidget';
 
-const { WidgetUpdate } = NativeModules;
+const WIDGET_SNIPPETS_KEY = 'widget_snippets_v1';
+
+let widgetStorage: MMKV | null = null;
+function getWidgetStorage(): MMKV {
+  if (!widgetStorage) widgetStorage = new MMKV({ id: 'widget_cache_db' });
+  return widgetStorage;
+}
 
 /**
- * Pushes the 5 most-recent snippets to the Android home-screen widget.
- * Silently no-ops on iOS or if the native module is unavailable
- * (e.g. running in Expo Go).
+ * Writes snippets to the widget MMKV cache and triggers a widget redraw.
+ * Must stay in sync with widgetTaskHandler.ts (same key + storage id).
  */
 export async function syncWidgetData(snippets: Snippet[]): Promise<void> {
-  if (Platform.OS !== 'android' || !WidgetUpdate?.updateSnippets) return;
+  if (Platform.OS !== 'android') return;
 
   try {
-    const recent = snippets
-      .slice()
-      .sort((a, b) => b.dateCreated - a.dateCreated)
-      .map(({ id, title, content, color, category, type, imageUri }) => ({
-        id,
-        title,
-        content,
-        color,
-        category,
-        type: type ?? 'text',
-        imageUri,
-      }));
+    getWidgetStorage().set(WIDGET_SNIPPETS_KEY, JSON.stringify(snippets));
 
-    await WidgetUpdate.updateSnippets(JSON.stringify(recent));
+    await Promise.all([
+      requestWidgetUpdate({
+        widgetName: 'SnippetWidget',
+        renderWidget: () => SnippetWidget({ snippets }),
+      }),
+      requestWidgetUpdate({
+        widgetName: 'SlimSnippetWidget',
+        renderWidget: () => SnippetWidget({ snippets }),
+      }),
+    ]);
   } catch {
     // Widget sync is non-critical — never crash the app if it fails
   }

@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -38,6 +38,7 @@ export function HomeScreen() {
   const [formVisible,       setFormVisible]       = useState(false);
   const [settingsVisible,   setSettingsVisible]   = useState(false);
   const [editTarget,        setEditTarget]        = useState<Snippet | null>(null);
+  const editTargetRef = useRef<Snippet | null>(null);
   const [search,            setSearch]            = useState('');
   const [copyTarget,        setCopyTarget]        = useState<Snippet | null>(null);
 
@@ -117,21 +118,24 @@ export function HomeScreen() {
   }, [deleteSnippet, showSnackbar]);
 
   const handleEdit = useCallback((snippet: Snippet) => {
+    editTargetRef.current = snippet;
     setEditTarget(snippet);
     setFormVisible(true);
   }, []);
 
   const handleFormSubmit = useCallback(async (form: SnippetFormData) => {
     setFormVisible(false);
-    if (editTarget) {
-      updateSnippet(editTarget.id, form);
+    const target = editTargetRef.current;
+    if (target) {
+      editTargetRef.current = null;
+      updateSnippet(target.id, form);
       await showSnackbar('Snippet updated.', 'success');
     } else {
       await addSnippet(form);
       await showSnackbar('Snippet created.', 'success');
     }
     AdScheduler.getInstance().onWriteCommit();
-  }, [editTarget, addSnippet, updateSnippet, showSnackbar]);
+  }, [addSnippet, updateSnippet, showSnackbar]);
 
   const handleRemoveAds = useCallback(() => {
     Alert.alert('Remove Ads', 'Purchase lifetime ad-free experience?', [
@@ -241,7 +245,7 @@ export function HomeScreen() {
 
       {/* ── FAB ─────────────────────────────────────────────────────── */}
       <Pressable
-        onPress={() => { setEditTarget(null); setFormVisible(true); }}
+        onPress={() => { editTargetRef.current = null; setEditTarget(null); setFormVisible(true); }}
         android_ripple={{ color: 'rgba(0,0,0,0.3)', borderless: false }}
         style={[styles.fab, { backgroundColor: colors.primary, bottom: fabBottom }]}
         accessibilityLabel="Add new snippet"

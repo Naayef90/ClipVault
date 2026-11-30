@@ -237,6 +237,21 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
             )}
           </View>
 
+          {/* ── Connectivity ─────────────────────────────────────────── */}
+          <SectionHeader title="CONNECTIVITY" colors={colors} />
+          <View style={[styles.card, { backgroundColor: SurfaceLevel3 }]}>
+            <View style={[styles.widgetInfo, { backgroundColor: `${colors.primary}08`, borderColor: colors.outlineVariant }]}>
+              <Text style={[styles.widgetInfoTitle, { color: colors.onSurface }]}>
+                {isAdsRemoved ? '✅  Offline access enabled' : '🌐  Internet required'}
+              </Text>
+              <Text style={[styles.widgetInfoBody, { color: colors.onSurfaceVariant }]}>
+                {isAdsRemoved
+                  ? 'You have the ad-free upgrade. ClipVault works fully offline — no connection needed to open the app.'
+                  : 'ClipVault requires an active internet connection to run. Purchase "Remove Ads" above to unlock full offline use.'}
+              </Text>
+            </View>
+          </View>
+
           {/* ── Widget ───────────────────────────────────────────────── */}
           <SectionHeader title="HOME SCREEN WIDGET" colors={colors} />
           <View style={[styles.card, { backgroundColor: SurfaceLevel3 }]}>
@@ -248,7 +263,7 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
                 Long-press any empty area on your home screen → tap{' '}
                 <Text style={{ fontWeight: '700', color: colors.onSurface }}>"Widgets"</Text>
                 {' '}→ search for{' '}
-                <Text style={{ fontWeight: '700', color: colors.onSurface }}>"Clipboard Snippets"</Text>
+                <Text style={{ fontWeight: '700', color: colors.onSurface }}>"ClipVault"</Text>
               </Text>
               <View style={styles.widgetSizes}>
                 {[

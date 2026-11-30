@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   BackHandler,
@@ -28,11 +28,15 @@ const SECTIONS = [
   },
   {
     title: 'Data We Collect',
-    body: 'ClipVault does not collect, transmit, or share any personal data with us or any third party.\n\n• Snippet content — titles, text, colours, and categories you create are stored exclusively on your device using encrypted local storage (MMKV with AES-256).\n• No account, login, or registration is required.\n• No usage analytics or crash reporting is collected by us.',
+    body: 'We (the developer) do not collect, receive, or store any of your personal data.\n\n• Snippet content: the titles, text, images, colours, and categories you create are stored only on your device.\n• No account, login, or registration is required.\n• We do not run our own analytics or crash reporting.\n\nThe App does include Google AdMob, a third-party advertising service, which collects some device data as described under "Advertising" below.',
   },
   {
-    title: 'Local Storage & Encryption',
-    body: 'All snippet data is stored locally on your device. Encryption keys are generated on first launch and stored in the Android Keystore — a hardware-backed secure store that prevents key extraction even if the device is compromised. Your data never leaves your device through our App.',
+    title: 'Local Storage',
+    body: "All snippet data, including any images you attach, is stored in the App's private storage on your device, which other apps cannot access. The App does not add its own encryption layer; your data is protected by Android's built-in device encryption and your screen lock. Snippets are excluded from Android backups and are deleted when you uninstall the App. Please do not store passwords or other sensitive secrets in the App.",
+  },
+  {
+    title: 'Camera & Photos',
+    body: 'The App accesses your camera or photo library only when you choose to attach an image to a snippet. The selected image is copied into the App\'s private storage. Images are never uploaded.',
   },
   {
     title: 'Clipboard Access',
@@ -40,15 +44,15 @@ const SECTIONS = [
   },
   {
     title: 'Home Screen Widget',
-    body: 'The widget displays snippet titles on your home screen. Snippet content (the text you copy) is stored in a separate protected store and is only accessed when you tap a widget row to copy it. Snippet content is never displayed on the home screen.',
+    body: 'If you add a ClipVault widget, it shows your snippet titles and text on your home screen, where anyone who can see your unlocked screen can read them. To show them, the App keeps a copy of your snippets in its private storage for the widget. Remove the widget if you do not want snippets visible on your home screen.',
   },
   {
     title: 'Advertising',
-    body: "The free version of the App displays banner advertisements served by Google AdMob. AdMob may collect device identifiers and usage data in accordance with Google's privacy policy to serve relevant ads. Ads are requested with the \"non-personalised ads\" flag set by default. You can remove ads permanently via an in-app purchase.",
+    body: "The App shows banner and full-screen advertisements served by Google AdMob. To deliver ads, measure them, and prevent fraud, AdMob may collect your device's advertising ID, IP address, and app interaction data, as described in Google's privacy policy (policies.google.com/privacy). The App requests non-personalised ads only. You can reset or delete your advertising ID in your device's Google settings.",
   },
   {
     title: 'Internet Permission',
-    body: 'The App requests internet access solely to load advertisements via Google AdMob. No snippet data, usage data, or device information is transmitted by the App itself.',
+    body: 'The App uses internet access only to load advertisements through Google AdMob. Your snippets are never sent over the internet.',
   },
   {
     title: "Children's Privacy",
@@ -68,14 +72,20 @@ export function PrivacyPolicyScreen({ visible, onClose }: PrivacyPolicyScreenPro
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const slideAnim = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
+  // Stays true while the slide-out animation runs, so the sheet unmounts only
+  // once it is fully off screen.
+  const [mounted, setMounted] = useState(visible);
 
   useEffect(() => {
+    if (visible) setMounted(true);
     Animated.spring(slideAnim, {
       toValue: visible ? 0 : SCREEN_HEIGHT,
       useNativeDriver: true,
       bounciness: 0,
       speed: 14,
-    }).start();
+    }).start(({ finished }) => {
+      if (finished && !visible) setMounted(false);
+    });
   }, [visible]);
 
   useEffect(() => {
@@ -87,7 +97,7 @@ export function PrivacyPolicyScreen({ visible, onClose }: PrivacyPolicyScreenPro
     return () => sub.remove();
   }, [visible, onClose]);
 
-  if (!visible && slideAnim._value === SCREEN_HEIGHT) return null;
+  if (!visible && !mounted) return null;
 
   return (
     <Animated.View
@@ -116,7 +126,7 @@ export function PrivacyPolicyScreen({ visible, onClose }: PrivacyPolicyScreenPro
         keyboardShouldPersistTaps="handled"
       >
         <Text style={[styles.lastUpdated, { color: colors.onSurfaceVariant }]}>
-          Last updated: June 2025
+          Last updated: November 2026
         </Text>
 
         {SECTIONS.map((section) => (
