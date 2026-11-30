@@ -18,6 +18,7 @@ interface SnippetCardProps {
   onCopy: (snippet: Snippet) => void;
   onEdit: (snippet: Snippet) => void;
   onDelete: (snippet: Snippet) => void;
+  onPin: (snippet: Snippet) => void;
 }
 
 const CATEGORY_ICONS: Record<string, string> = {
@@ -38,6 +39,7 @@ export const SnippetCard = React.memo(function SnippetCard({
   onCopy,
   onEdit,
   onDelete,
+  onPin,
 }: SnippetCardProps) {
   const { colors } = useTheme();
 
@@ -45,6 +47,7 @@ export const SnippetCard = React.memo(function SnippetCard({
   const handleCopy   = useCallback(() => onCopy(snippet),   [onCopy,   snippet]);
   const handleEdit   = useCallback(() => onEdit(snippet),   [onEdit,   snippet]);
   const handleDelete = useCallback(() => onDelete(snippet), [onDelete, snippet]);
+  const handlePin    = useCallback(() => onPin(snippet),    [onPin,    snippet]);
 
   const icon = CATEGORY_ICONS[snippet.category] ?? '📌';
 
@@ -72,13 +75,18 @@ export const SnippetCard = React.memo(function SnippetCard({
         </View>
 
         <View style={styles.textBlock}>
-          <Text
-            style={[styles.title, { color: colors.onSurface }]}
-            numberOfLines={1}
-            ellipsizeMode="tail"
-          >
-            {snippet.title}
-          </Text>
+          <View style={styles.titleRow}>
+            <Text
+              style={[styles.title, { color: colors.onSurface }]}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
+              {snippet.title}
+            </Text>
+            {snippet.pinned && (
+              <Text style={styles.pinStar}>⭐</Text>
+            )}
+          </View>
           <Text
             style={[styles.preview, { color: colors.onSurfaceVariant }]}
             numberOfLines={1}
@@ -133,6 +141,20 @@ export const SnippetCard = React.memo(function SnippetCard({
 
           {/* Action bar */}
           <View style={[styles.actionBar, { borderTopColor: colors.outlineVariant }]}>
+            <TouchableOpacity
+              onPress={handlePin}
+              activeOpacity={0.7}
+              style={styles.actionBtn}
+              accessibilityLabel={snippet.pinned ? 'Unpin' : 'Pin to top'}
+            >
+              <Text style={styles.actionIcon}>{snippet.pinned ? '📌' : '📍'}</Text>
+              <Text style={[styles.actionLabel, { color: snippet.pinned ? '#F5A623' : colors.onSurfaceVariant }]}>
+                {snippet.pinned ? 'Pinned' : 'Pin'}
+              </Text>
+            </TouchableOpacity>
+
+            <View style={[styles.actionDivider, { backgroundColor: colors.outlineVariant }]} />
+
             <TouchableOpacity
               onPress={handleEdit}
               activeOpacity={0.7}
@@ -197,10 +219,20 @@ const styles = StyleSheet.create({
     gap: 3,
     overflow: 'hidden',
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   title: {
     fontSize: 15,
     fontWeight: '600',
     letterSpacing: 0.1,
+    flexShrink: 1,
+  },
+  pinStar: {
+    fontSize: 11,
+    flexShrink: 0,
   },
   preview: {
     fontSize: 12,

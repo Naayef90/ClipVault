@@ -19,6 +19,7 @@ interface SnippetContextValue {
   updateSnippet: (id: string, form: SnippetFormData) => Snippet | null;
   deleteSnippet: (id: string) => void;
   reorderSnippets: (orderedIds: string[]) => void;
+  togglePin: (id: string) => void;
 }
 
 const SnippetContext = createContext<SnippetContextValue | null>(null);
@@ -28,10 +29,14 @@ export function SnippetProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const mounted = useRef(true);
 
+  const sortSnippets = (list: Snippet[]) =>
+    [...list].sort((a, b) => {
+      if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+      return a.orderIndex - b.orderIndex;
+    });
+
   useEffect(() => {
-    const all = SnippetStorage.getAll().sort(
-      (a, b) => a.orderIndex - b.orderIndex,
-    );
+    const all = sortSnippets(SnippetStorage.getAll());
     if (mounted.current) {
       setSnippets(all);
       setIsLoading(false);
@@ -46,7 +51,7 @@ export function SnippetProvider({ children }: { children: React.ReactNode }) {
   const addSnippet = useCallback(async (form: SnippetFormData): Promise<Snippet> => {
     const created = await SnippetStorage.create(form);
     setSnippets((prev) => {
-      const next = [...prev, created].sort((a, b) => a.orderIndex - b.orderIndex);
+      const next = sortSnippets([...prev, created]);
       void syncWidgetData(next);
       return next;
     });
@@ -96,6 +101,16 @@ export function SnippetProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const togglePin = useCallback((id: string): void => {
+    const updated = SnippetStorage.togglePin(id);
+    if (!updated) return;
+    setSnippets((prev) => {
+      const next = sortSnippets(prev.map((s) => (s.id === id ? updated : s)));
+      void syncWidgetData(next);
+      return next;
+    });
+  }, []);
+
   const value = useMemo<SnippetContextValue>(
     () => ({
       snippets,
@@ -104,8 +119,9 @@ export function SnippetProvider({ children }: { children: React.ReactNode }) {
       updateSnippet,
       deleteSnippet,
       reorderSnippets,
+      togglePin,
     }),
-    [snippets, isLoading, addSnippet, updateSnippet, deleteSnippet, reorderSnippets],
+    [snippets, isLoading, addSnippet, updateSnippet, deleteSnippet, reorderSnippets, togglePin],
   );
 
   return (

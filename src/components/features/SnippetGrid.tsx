@@ -17,6 +17,7 @@ interface SnippetGridProps {
   onCopy: (snippet: Snippet) => void;
   onEdit: (snippet: Snippet) => void;
   onDelete: (snippet: Snippet) => void;
+  onPin: (snippet: Snippet) => void;
   ListHeaderComponent?: React.ReactElement;
   ListFooterComponent?: React.ReactElement;
 }
@@ -39,6 +40,7 @@ export function SnippetGrid({
   onCopy,
   onEdit,
   onDelete,
+  onPin,
   ListHeaderComponent,
   ListFooterComponent,
 }: SnippetGridProps) {
@@ -54,9 +56,10 @@ export function SnippetGrid({
         onCopy={onCopy}
         onEdit={onEdit}
         onDelete={onDelete}
+        onPin={onPin}
       />
     ),
-    [expandedId, onCopy, onEdit, onDelete],
+    [expandedId, onCopy, onEdit, onDelete, onPin],
   );
 
   const keyExtractor = useCallback((item: Snippet) => item.id, []);

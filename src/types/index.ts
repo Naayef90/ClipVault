@@ -10,6 +10,7 @@ export interface Snippet {
   category: string;
   orderIndex: number;
   dateCreated: number;
+  pinned?: boolean;
 }
 
 export type SnippetFormData = Omit<Snippet, 'id' | 'orderIndex' | 'dateCreated'>;

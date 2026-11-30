@@ -30,7 +30,7 @@ import { LaunchActivity } from '../utils/nativeModules';
 export function HomeScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const { snippets, isLoading, addSnippet, updateSnippet, deleteSnippet } = useSnippets();
+  const { snippets, isLoading, addSnippet, updateSnippet, deleteSnippet, togglePin } = useSnippets();
   const { isAdsRemoved, purchaseAdsRemoval } = useInAppBilling();
   const { copyToClipboard } = useClipboardManager();
   const { current: snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
@@ -103,6 +103,10 @@ export function HomeScreen() {
       imageUri: copyTarget.imageUri ?? '',
     });
   }, [copyTarget]);
+
+  const handlePin = useCallback((snippet: Snippet) => {
+    togglePin(snippet.id);
+  }, [togglePin]);
 
   const handleDelete = useCallback((snippet: Snippet) => {
     Alert.alert('Delete Snippet', `Delete "${snippet.title}"? This cannot be undone.`, [
@@ -234,6 +238,7 @@ export function HomeScreen() {
           onCopy={handleCopy}
           onEdit={handleEdit}
           onDelete={handleDelete}
+          onPin={handlePin}
           ListFooterComponent={<View style={{ height: 80 }} />}
         />
       </View>

@@ -79,6 +79,15 @@ export const SnippetStorage = {
     writeAll(reordered);
   },
 
+  togglePin(id: string): Snippet | null {
+    const all = readAll();
+    const idx = all.findIndex((s) => s.id === id);
+    if (idx === -1) return null;
+    all[idx] = { ...all[idx], pinned: !all[idx].pinned };
+    writeAll(all);
+    return all[idx];
+  },
+
   clear(): void {
     getMMKV().delete(SNIPPETS_KEY);
   },
