@@ -25,12 +25,13 @@
         "android.permission.READ_CONTACTS"
       ],
       "minSdkVersion": 24,
-      "targetSdkVersion": 35,
-      "compileSdkVersion": 35,
+      "targetSdkVersion": 36,
+      "compileSdkVersion": 36,
       "allowBackup": false,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#1C1B2E"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/adaptive-icon-monochrome.png",
+        "backgroundColor": "#6750A4"
       }
     },
     "plugins": [
