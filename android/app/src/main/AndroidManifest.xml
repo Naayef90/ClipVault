@@ -46,19 +46,47 @@
         <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
       </intent-filter>
     </activity>
-    <receiver android:name=".widget.SnippetWidget" android:exported="false" android:label="Clipboard Snippets">
+    <receiver android:name=".widget.SnippetWidget" android:exported="false" android:label="Snippy Standard (3×2)">
       <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
         <action android:name="com.clipboardsnippetboard.app.WIDGET_CLICK"/>
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widgetprovider_snippetwidget"/>
     </receiver>
-    <receiver android:name=".widget.SlimSnippetWidget" android:exported="false" android:label="Clipboard Snippets (Slim)">
+    <receiver android:name=".widget.SlimSnippetWidget" android:exported="false" android:label="Snippy Slim (3×1)">
       <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
         <action android:name="com.clipboardsnippetboard.app.WIDGET_CLICK"/>
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widgetprovider_slimsnippetwidget"/>
+    </receiver>
+    <receiver android:name=".widget.MiniSnippetWidget" android:exported="false" android:label="Snippy Mini (2×1)">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+        <action android:name="com.clipboardsnippetboard.app.WIDGET_CLICK"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widgetprovider_minisnippetwidget"/>
+    </receiver>
+    <receiver android:name=".widget.SquareSnippetWidget" android:exported="false" android:label="Snippy Square (2×2)">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+        <action android:name="com.clipboardsnippetboard.app.WIDGET_CLICK"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widgetprovider_squaresnippetwidget"/>
+    </receiver>
+    <receiver android:name=".widget.WideSnippetWidget" android:exported="false" android:label="Snippy Wide (4×2)">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+        <action android:name="com.clipboardsnippetboard.app.WIDGET_CLICK"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widgetprovider_widesnippetwidget"/>
+    </receiver>
+    <receiver android:name=".widget.LargeSnippetWidget" android:exported="false" android:label="Snippy Large (4×4)">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+        <action android:name="com.clipboardsnippetboard.app.WIDGET_CLICK"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widgetprovider_largesnippetwidget"/>
     </receiver>
     <activity
       android:name=".CopyChoiceActivity"

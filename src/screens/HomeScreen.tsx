@@ -180,7 +180,7 @@ export function HomeScreen() {
       {/* ── Top app bar (M3 small) ──────────────────────────────────── */}
       <View style={styles.appBar}>
         <View style={styles.appBarTitles}>
-          <Text style={[Typography.titleLarge, { color: colors.onSurface }]}>ClipVault</Text>
+          <Text style={[Typography.titleLarge, { color: colors.onSurface }]}>Snippy</Text>
           <Text style={[Typography.labelMedium, { color: colors.onSurfaceVariant }]}>
             {snippets.length} snippet{snippets.length !== 1 ? 's' : ''}
           </Text>

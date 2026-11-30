@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "ClipVault",
+    "name": "Snippy",
     "slug": "clipboard-snippet-board",
     "version": "1.0.0",
     "sdkVersion": "52.0.0",
@@ -55,21 +55,69 @@
         {
           "widgets": [
             {
-              "name": "SnippetWidget",
-              "label": "Clipboard Snippets",
-              "minWidth": "180dp",
-              "minHeight": "110dp",
-              "description": "Show your saved snippets on the home screen",
-              "previewImage": "./assets/icon.png",
+              "name": "MiniSnippetWidget",
+              "label": "Snippy Mini (2×1)",
+              "minWidth": "110dp",
+              "minHeight": "50dp",
+              "targetCellWidth": 2,
+              "targetCellHeight": 1,
+              "description": "Your top snippet, one tap to copy",
+              "previewImage": "./assets/widget-previews/minisnippetwidget_preview.png",
               "resizeMode": "horizontal|vertical"
             },
             {
               "name": "SlimSnippetWidget",
-              "label": "Clipboard Snippets (Slim)",
+              "label": "Snippy Slim (3×1)",
               "minWidth": "180dp",
               "minHeight": "50dp",
-              "description": "Compact snippet widget",
-              "previewImage": "./assets/icon.png",
+              "targetCellWidth": 3,
+              "targetCellHeight": 1,
+              "description": "Compact scrollable snippet strip",
+              "previewImage": "./assets/widget-previews/slimsnippetwidget_preview.png",
+              "resizeMode": "horizontal|vertical"
+            },
+            {
+              "name": "SquareSnippetWidget",
+              "label": "Snippy Square (2×2)",
+              "minWidth": "110dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 2,
+              "targetCellHeight": 2,
+              "description": "Small snippet list",
+              "previewImage": "./assets/widget-previews/squaresnippetwidget_preview.png",
+              "resizeMode": "horizontal|vertical"
+            },
+            {
+              "name": "SnippetWidget",
+              "label": "Snippy Standard (3×2)",
+              "minWidth": "180dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 3,
+              "targetCellHeight": 2,
+              "description": "Show your saved snippets on the home screen",
+              "previewImage": "./assets/widget-previews/snippetwidget_preview.png",
+              "resizeMode": "horizontal|vertical"
+            },
+            {
+              "name": "WideSnippetWidget",
+              "label": "Snippy Wide (4×2)",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "description": "Full-width snippet list",
+              "previewImage": "./assets/widget-previews/widesnippetwidget_preview.png",
+              "resizeMode": "horizontal|vertical"
+            },
+            {
+              "name": "LargeSnippetWidget",
+              "label": "Snippy Large (4×4)",
+              "minWidth": "250dp",
+              "minHeight": "250dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 4,
+              "description": "Full-page snippet list",
+              "previewImage": "./assets/widget-previews/largesnippetwidget_preview.png",
               "resizeMode": "horizontal|vertical"
             }
           ]

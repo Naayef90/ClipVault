@@ -5,6 +5,7 @@ import { MMKV } from 'react-native-mmkv';
 import { parseSnippetArray } from '../utils/validation';
 import { AndroidToast, LaunchActivity } from '../utils/nativeModules';
 import { SnippetWidget } from './SnippetWidget';
+import { WIDGETS } from './widgetConfig';
 import type { SnippetType } from '../types';
 
 const WIDGET_SNIPPETS_KEY = 'widget_snippets_v1';
@@ -21,16 +22,14 @@ function loadSnippets() {
 
 async function refreshWidget() {
   const snippets = loadSnippets();
-  await Promise.all([
-    requestWidgetUpdate({
-      widgetName: 'SnippetWidget',
-      renderWidget: () => SnippetWidget({ snippets }),
-    }),
-    requestWidgetUpdate({
-      widgetName: 'SlimSnippetWidget',
-      renderWidget: () => SnippetWidget({ snippets }),
-    }),
-  ]);
+  await Promise.all(
+    WIDGETS.map(w =>
+      requestWidgetUpdate({
+        widgetName: w.name,
+        renderWidget: info => SnippetWidget({ snippets, variant: w.variant, width: info.width }),
+      }),
+    ),
+  );
 }
 
 registerWidgetTaskHandler(async (event) => {

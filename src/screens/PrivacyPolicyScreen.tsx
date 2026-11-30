@@ -24,7 +24,7 @@ interface PrivacyPolicyScreenProps {
 const SECTIONS = [
   {
     title: 'Overview',
-    body: 'ClipVault ("the App") is a clipboard snippet manager that lets you save, organise, and quickly copy text on your Android device. We are committed to protecting your privacy. This policy explains what data the App collects, how it is used, and your rights.',
+    body: 'Snippy ("the App") is a clipboard snippet manager that lets you save, organise, and quickly copy text on your Android device. We are committed to protecting your privacy. This policy explains what data the App collects, how it is used, and your rights.',
   },
   {
     title: 'Data We Collect',
@@ -44,7 +44,7 @@ const SECTIONS = [
   },
   {
     title: 'Home Screen Widget',
-    body: 'If you add a ClipVault widget, it shows your snippet titles and text on your home screen, where anyone who can see your unlocked screen can read them. To show them, the App keeps a copy of your snippets in its private storage for the widget. Remove the widget if you do not want snippets visible on your home screen.',
+    body: 'If you add a Snippy widget, it shows your snippet titles and text on your home screen, where anyone who can see your unlocked screen can read them. To show them, the App keeps a copy of your snippets in its private storage for the widget. Remove the widget if you do not want snippets visible on your home screen.',
   },
   {
     title: 'Advertising',

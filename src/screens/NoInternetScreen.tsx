@@ -18,7 +18,7 @@ export function NoInternetScreen({ onRetry }: NoInternetScreenProps) {
         No internet connection
       </Text>
       <Text style={[Typography.bodyMedium, styles.center, { color: colors.onSurfaceVariant }]}>
-        ClipVault requires an internet connection to run.{'\n'}
+        Snippy requires an internet connection to run.{'\n'}
         Please connect to Wi-Fi or mobile data and try again.
       </Text>
       <RippleButton label="Try again" icon="refresh" onPress={onRetry} style={styles.button} />

@@ -1,4 +1,4 @@
-// ClipVault launcher icon — single source of truth.
+// Snippy launcher icon — single source of truth.
 // Renders every icon size with headless Microsoft Edge:
 //   node assets/icon-source/icon.js
 // Design: Material 3 baseline palette (seed #6750A4) on the 108dp adaptive-icon

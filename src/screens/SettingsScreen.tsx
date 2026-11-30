@@ -252,23 +252,10 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
           <View style={[styles.card, { backgroundColor: colors.surfaceContainerLow }]}>
             <SettingsRow
               icon="widgets"
-              label="2 sizes available"
-              sublabel={'Long-press home screen → "Widgets" → search "ClipVault"'}
+              label="Many widget sizes available"
+              sublabel={'From a small single snippet to a full-page list. Long-press your home screen → "Widgets" → search "Snippy" to pick one.'}
               disabled
             />
-            <Divider colors={colors} />
-            <View style={[styles.widgetSizesRow, { paddingHorizontal: 16, paddingVertical: 12 }]}>
-              {[
-                { name: 'Slim',     cells: '3×1', icon: 'view-stream' as const },
-                { name: 'Standard', cells: '3×2', icon: 'view-agenda' as const },
-              ].map(size => (
-                <View key={size.name} style={[styles.sizeChip, { borderColor: colors.outlineVariant }]}>
-                  <Icon name={size.icon} color={colors.primary} />
-                  <Text style={[Typography.labelLarge, { color: colors.onSurface }]}>{size.name}</Text>
-                  <Text style={[Typography.labelSmall, { color: colors.onSurfaceVariant }]}>{size.cells} · Scrollable</Text>
-                </View>
-              ))}
-            </View>
           </View>
 
           {/* ── Data ─────────────────────────────────────────────────── */}
@@ -295,7 +282,7 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
           {/* ── About ────────────────────────────────────────────────── */}
           <SectionHeader title="About" colors={colors} />
           <View style={[styles.card, { backgroundColor: colors.surfaceContainerLow }]}>
-            <SettingsRow icon="apps" label="App Name" value="ClipVault" disabled />
+            <SettingsRow icon="apps" label="App Name" value="Snippy" disabled />
             <Divider colors={colors} />
             <SettingsRow icon="info-outline" label="Version" value="1.0.0" disabled />
             <Divider colors={colors} />
@@ -360,13 +347,4 @@ const styles = StyleSheet.create({
   },
   rowText: { flex: 1 },
   divider: { height: StyleSheet.hairlineWidth, marginLeft: 56 },
-  widgetSizesRow: { flexDirection: 'row', gap: Spacing.sm },
-  sizeChip: {
-    flex: 1,
-    alignItems: 'center',
-    borderRadius: Shape.medium,
-    borderWidth: 1,
-    paddingVertical: Spacing.md,
-    gap: Spacing.xs,
-  },
 });

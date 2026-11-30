@@ -3,6 +3,7 @@ import { MMKV } from 'react-native-mmkv';
 import { requestWidgetUpdate } from 'react-native-android-widget';
 import type { Snippet } from '../types';
 import { SnippetWidget } from '../widget/SnippetWidget';
+import { WIDGETS } from '../widget/widgetConfig';
 
 const WIDGET_SNIPPETS_KEY = 'widget_snippets_v1';
 
@@ -22,16 +23,14 @@ export async function syncWidgetData(snippets: Snippet[]): Promise<void> {
   try {
     getWidgetStorage().set(WIDGET_SNIPPETS_KEY, JSON.stringify(snippets));
 
-    await Promise.all([
-      requestWidgetUpdate({
-        widgetName: 'SnippetWidget',
-        renderWidget: () => SnippetWidget({ snippets }),
-      }),
-      requestWidgetUpdate({
-        widgetName: 'SlimSnippetWidget',
-        renderWidget: () => SnippetWidget({ snippets }),
-      }),
-    ]);
+    await Promise.all(
+      WIDGETS.map(w =>
+        requestWidgetUpdate({
+          widgetName: w.name,
+          renderWidget: info => SnippetWidget({ snippets, variant: w.variant, width: info.width }),
+        }),
+      ),
+    );
   } catch {
     // Widget sync is non-critical — never crash the app if it fails
   }
