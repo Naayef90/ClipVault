@@ -11,10 +11,16 @@ function readAll(): Snippet[] {
   return parseSnippetArray(raw);
 }
 
+function sortForWidget(snippets: Snippet[]): Snippet[] {
+  return [...snippets].sort((a, b) => {
+    if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+    return a.orderIndex - b.orderIndex;
+  });
+}
+
 function writeAll(snippets: Snippet[]): void {
-  const json = JSON.stringify(snippets);
-  getMMKV().set(SNIPPETS_KEY, json);
-  writeWidgetCache(json);
+  getMMKV().set(SNIPPETS_KEY, JSON.stringify(snippets));
+  writeWidgetCache(JSON.stringify(sortForWidget(snippets)));
 }
 
 export const SnippetStorage = {
