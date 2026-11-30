@@ -23,12 +23,14 @@ import { BannerAdContainer } from '../components/features/BannerAdContainer';
 import { SnackbarHost } from '../components/common/SnackbarHost';
 import AdScheduler from '../services/AdScheduler';
 import { SettingsScreen } from './SettingsScreen';
-import { SurfaceLevel1 } from '../utils/theme';
+import { Shape, Spacing, Typography } from '../utils/theme';
+import { Icon } from '../components/common/Icon';
+import { IconButton } from '../components/common/IconButton';
 import { readImageAsBase64 } from '../utils/imageStorage';
 import { LaunchActivity } from '../utils/nativeModules';
 
 export function HomeScreen() {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const { snippets, isLoading, addSnippet, updateSnippet, deleteSnippet, togglePin } = useSnippets();
   const { isAdsRemoved, purchaseAdsRemoval } = useInAppBilling();
@@ -165,57 +167,44 @@ export function HomeScreen() {
   const fabBottom = 74 + insets.bottom;
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
-      {/* Solid status bar — same colour as background so it blends in */}
+    <View style={[styles.root, { backgroundColor: colors.surface }]}>
       <StatusBar
-        barStyle="dark-content"
-        backgroundColor={colors.background}
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.surface}
         translucent={false}
       />
 
       {/* Manual top inset — replaces SafeAreaView which misbehaves on Android */}
-      <View style={{ height: topPad, backgroundColor: colors.background }} />
+      <View style={{ height: topPad }} />
 
-      {/* ── App Bar ─────────────────────────────────────────────────── */}
-      <View style={[styles.appBar, { borderBottomColor: colors.outlineVariant }]}>
-        <View>
-          <Text style={[styles.appTitle, { color: colors.onSurface }]}>ClipVault</Text>
-          <Text style={[styles.appSub, { color: colors.onSurfaceVariant }]}>
+      {/* ── Top app bar (M3 small) ──────────────────────────────────── */}
+      <View style={styles.appBar}>
+        <View style={styles.appBarTitles}>
+          <Text style={[Typography.titleLarge, { color: colors.onSurface }]}>ClipVault</Text>
+          <Text style={[Typography.labelMedium, { color: colors.onSurfaceVariant }]}>
             {snippets.length} snippet{snippets.length !== 1 ? 's' : ''}
           </Text>
         </View>
-        <View style={styles.appBarRight}>
-          {!isAdsRemoved && (
-            <Pressable
-              onPress={handleRemoveAds}
-              hitSlop={12}
-              style={[styles.iconBtn, { backgroundColor: `${colors.primary}10` }]}
-              android_ripple={{ color: `${colors.primary}30`, borderless: true }}
-            >
-              <Text style={styles.iconBtnText}>⚡</Text>
-            </Pressable>
-          )}
-          <Pressable
-            onPress={() => setSettingsVisible(true)}
-            hitSlop={12}
-            style={[styles.iconBtn, { backgroundColor: `${colors.primary}10` }]}
-            android_ripple={{ color: `${colors.primary}30`, borderless: true }}
-            accessibilityLabel="Settings"
-          >
-            <Text style={styles.iconBtnText}>⚙️</Text>
-          </Pressable>
-        </View>
+        {!isAdsRemoved && (
+          <IconButton
+            icon="workspace-premium"
+            onPress={handleRemoveAds}
+            accessibilityLabel="Remove ads"
+          />
+        )}
+        <IconButton
+          icon="settings"
+          onPress={() => setSettingsVisible(true)}
+          accessibilityLabel="Settings"
+        />
       </View>
 
-      {/* ── Search ──────────────────────────────────────────────────── */}
-      <View style={[styles.searchWrap, {
-        backgroundColor: SurfaceLevel1,
-        borderColor: colors.outlineVariant,
-      }]}>
-        <Text style={styles.searchIcon}>🔍</Text>
+      {/* ── Search bar (M3) ─────────────────────────────────────────── */}
+      <View style={[styles.searchBar, { backgroundColor: colors.surfaceContainerHigh }]}>
+        <Icon name="search" color={colors.onSurfaceVariant} />
         <TextInput
-          style={[styles.searchInput, { color: colors.onSurface }]}
-          placeholder="Search snippets…"
+          style={[styles.searchInput, Typography.bodyLarge, { color: colors.onSurface }]}
+          placeholder="Search snippets"
           placeholderTextColor={colors.onSurfaceVariant}
           value={search}
           onChangeText={setSearch}
@@ -224,14 +213,17 @@ export function HomeScreen() {
           selectionColor={`${colors.primary}50`}
         />
         {search.length > 0 && (
-          <Pressable onPress={() => setSearch('')} hitSlop={10}>
-            <Text style={{ color: colors.onSurfaceVariant, fontSize: 16 }}>✕</Text>
-          </Pressable>
+          <IconButton
+            icon="close"
+            onPress={() => setSearch('')}
+            accessibilityLabel="Clear search"
+            style={styles.searchClear}
+          />
         )}
       </View>
 
       {/* ── Snippet list ────────────────────────────────────────────── */}
-      <View style={styles.listCard}>
+      <View style={styles.list}>
         <SnippetGrid
           snippets={filtered}
           isLoading={isLoading}
@@ -239,24 +231,24 @@ export function HomeScreen() {
           onEdit={handleEdit}
           onDelete={handleDelete}
           onPin={handlePin}
-          ListFooterComponent={<View style={{ height: 80 }} />}
+          ListFooterComponent={<View style={{ height: 88 }} />}
         />
       </View>
 
       {/* ── Bottom Banner Ad ────────────────────────────────────────── */}
-      <View style={[styles.bottomBanner, { backgroundColor: colors.background, paddingBottom: insets.bottom + 4 }]}>
+      <View style={[styles.bottomBanner, { backgroundColor: colors.surface, paddingBottom: insets.bottom + 4 }]}>
         <BannerAdContainer />
       </View>
 
-      {/* ── FAB ─────────────────────────────────────────────────────── */}
+      {/* ── FAB (M3, primary container) ─────────────────────────────── */}
       <Pressable
         onPress={() => { editTargetRef.current = null; setEditTarget(null); setFormVisible(true); }}
-        android_ripple={{ color: 'rgba(0,0,0,0.3)', borderless: false }}
-        style={[styles.fab, { backgroundColor: colors.primary, bottom: fabBottom }]}
+        android_ripple={{ color: `${colors.onPrimaryContainer}1A` }}
+        style={[styles.fab, { backgroundColor: colors.primaryContainer, bottom: fabBottom }]}
         accessibilityLabel="Add new snippet"
         accessibilityRole="button"
       >
-        <Text style={[styles.fabIcon, { color: colors.onPrimary }]}>＋</Text>
+        <Icon name="add" color={colors.onPrimaryContainer} />
       </Pressable>
 
       {/* ── Overlays ────────────────────────────────────────────────── */}
@@ -291,39 +283,31 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
 
   appBar: {
+    height: 64,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingLeft: Spacing.lg,
+    paddingRight: Spacing.xs,
+    gap: Spacing.xs,
   },
-  appTitle: { fontSize: 20, fontWeight: '700', letterSpacing: 0.2 },
-  appSub:   { fontSize: 12, marginTop: 1 },
+  appBarTitles: { flex: 1 },
 
-  appBarRight:  { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  iconBtn:      { padding: 8, borderRadius: 100 },
-  iconBtnText:  { fontSize: 18 },
-
-  searchWrap: {
+  searchBar: {
+    height: 56,
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: 14,
-    marginTop: 10,
-    marginBottom: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-    gap: 8,
+    marginHorizontal: Spacing.lg,
+    marginTop: Spacing.xs,
+    marginBottom: Spacing.sm,
+    borderRadius: Shape.full,
+    paddingLeft: Spacing.lg,
+    paddingRight: Spacing.xs,
+    gap: Spacing.lg,
   },
-  searchIcon:  { fontSize: 14 },
-  searchInput: { flex: 1, fontSize: 15, padding: 0, margin: 0 },
+  searchInput: { flex: 1, padding: 0, margin: 0 },
+  searchClear: { marginRight: Spacing.xs },
 
-  listCard: {
-    flex: 1,
-    marginBottom: 8,
-  },
+  list: { flex: 1 },
 
   bottomBanner: {
     alignItems: 'center',
@@ -332,14 +316,13 @@ const styles = StyleSheet.create({
 
   fab: {
     position: 'absolute',
-    right: 18,
-    width: 52,
-    height: 52,
-    borderRadius: 14,
+    right: Spacing.lg,
+    width: 56,
+    height: 56,
+    borderRadius: Shape.large,
     alignItems: 'center',
     justifyContent: 'center',
-    elevation: 4,
+    elevation: 3,
     overflow: 'hidden',
   },
-  fabIcon: { fontSize: 26, fontWeight: '300', lineHeight: 30 },
 });

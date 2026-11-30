@@ -10,6 +10,8 @@ import {
 import type { Snippet } from '../../types';
 import { SnippetCard } from './SnippetCard';
 import { useTheme } from '../../context/ThemeContext';
+import { Icon } from '../common/Icon';
+import { Typography } from '../../utils/theme';
 
 interface SnippetGridProps {
   snippets: Snippet[];
@@ -22,12 +24,12 @@ interface SnippetGridProps {
   ListFooterComponent?: React.ReactElement;
 }
 
-function EmptyState({ colors }: { colors: { onSurfaceVariant: string; primary: string } }) {
+function EmptyState({ colors }: { colors: { onSurfaceVariant: string; onSurface: string } }) {
   return (
     <View style={styles.emptyContainer}>
-      <Text style={styles.emptyEmoji}>📋</Text>
-      <Text style={[styles.emptyTitle, { color: colors.primary }]}>No snippets yet</Text>
-      <Text style={[styles.emptyBody, { color: colors.onSurfaceVariant }]}>
+      <Icon name="content-paste" size={56} color={colors.onSurfaceVariant} />
+      <Text style={[Typography.titleLarge, { color: colors.onSurface }]}>No snippets yet</Text>
+      <Text style={[Typography.bodyMedium, styles.emptyBody, { color: colors.onSurfaceVariant }]}>
         Tap the + button to add your first reusable text block.
       </Text>
     </View>
@@ -96,6 +98,7 @@ export function SnippetGrid({
 
 const styles = StyleSheet.create({
   listContent: {
+    paddingTop: 4,
     paddingBottom: 80,
   },
   listContentEmpty: {
@@ -114,7 +117,5 @@ const styles = StyleSheet.create({
     paddingVertical: 64,
     gap: 12,
   },
-  emptyEmoji: { fontSize: 52 },
-  emptyTitle: { fontSize: 20, fontWeight: '600' },
-  emptyBody: { fontSize: 14, lineHeight: 22, textAlign: 'center' },
+  emptyBody: { textAlign: 'center' },
 });

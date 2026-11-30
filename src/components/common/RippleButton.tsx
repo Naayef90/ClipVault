@@ -10,16 +10,19 @@ import {
   type TextStyle,
 } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
+import { Shape, StateLayer, Typography, withAlpha } from '../../utils/theme';
+import { Icon, type IconName } from './Icon';
 
 interface RippleButtonProps extends PressableProps {
   label: string;
   variant?: 'filled' | 'tonal' | 'outlined' | 'text';
-  icon?: React.ReactNode;
+  icon?: IconName;
   style?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
   fullWidth?: boolean;
 }
 
+/** M3 common button: 40dp tall, fully rounded, label-large text. */
 export function RippleButton({
   label,
   variant = 'filled',
@@ -32,47 +35,37 @@ export function RippleButton({
 }: RippleButtonProps) {
   const { colors } = useTheme();
 
-  const containerStyle: ViewStyle = {
-    backgroundColor:
-      variant === 'filled'
-        ? colors.primary
-        : variant === 'tonal'
-        ? colors.secondaryContainer
-        : 'transparent',
-    borderWidth: variant === 'outlined' ? 1 : 0,
-    borderColor: variant === 'outlined' ? colors.outline : undefined,
-    opacity: disabled ? 0.38 : 1,
-    alignSelf: fullWidth ? 'stretch' : 'flex-start',
-  };
+  const containerColor =
+    variant === 'filled' ? colors.primary
+    : variant === 'tonal' ? colors.secondaryContainer
+    : 'transparent';
 
-  const labelColor =
-    variant === 'filled'
-      ? colors.onPrimary
-      : variant === 'tonal'
-      ? colors.onSecondary
-      : colors.primary;
+  const contentColor =
+    variant === 'filled' ? colors.onPrimary
+    : variant === 'tonal' ? colors.onSecondaryContainer
+    : colors.primary;
 
   return (
     <Pressable
       {...rest}
       disabled={disabled}
-      android_ripple={{
-        color:
-          variant === 'filled'
-            ? 'rgba(255,255,255,0.24)'
-            : `${colors.primary}40`,
-        borderless: false,
-      }}
-      style={({ pressed }) => [
+      accessibilityRole="button"
+      android_ripple={{ color: withAlpha(contentColor, StateLayer.pressed * 2) }}
+      style={[
         styles.base,
-        containerStyle,
-        pressed && styles.pressed,
+        {
+          backgroundColor: containerColor,
+          borderWidth: variant === 'outlined' ? 1 : 0,
+          borderColor: colors.outline,
+          opacity: disabled ? 0.38 : 1,
+          alignSelf: fullWidth ? 'stretch' : 'flex-start',
+        },
         style,
       ]}
     >
-      <View style={styles.inner}>
-        {icon && <View style={styles.iconSlot}>{icon}</View>}
-        <Text style={[styles.label, { color: labelColor }, labelStyle]}>
+      <View style={[styles.inner, { paddingLeft: icon ? 16 : variant === 'text' ? 12 : 24 }]}>
+        {icon && <Icon name={icon} size={18} color={contentColor} />}
+        <Text style={[Typography.labelLarge, { color: contentColor }, labelStyle]}>
           {label}
         </Text>
       </View>
@@ -82,30 +75,16 @@ export function RippleButton({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: 100,
+    borderRadius: Shape.full,
     overflow: 'hidden',
     minWidth: 64,
   },
   inner: {
+    height: 40,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 24,
+    paddingRight: 24,
     gap: 8,
-  },
-  iconSlot: {
-    width: 18,
-    height: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '500',
-    letterSpacing: 0.1,
-  },
-  pressed: {
-    opacity: 0.92,
   },
 });

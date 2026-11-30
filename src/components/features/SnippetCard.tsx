@@ -4,12 +4,13 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import type { Snippet } from '../../types';
 import { useTheme } from '../../context/ThemeContext';
-import { SurfaceLevel1 } from '../../utils/theme';
+import { Shape, Spacing, StateLayer, Typography, withAlpha } from '../../utils/theme';
+import { Icon, type IconName } from '../common/Icon';
+import { IconButton } from '../common/IconButton';
 
 interface SnippetCardProps {
   snippet: Snippet;
@@ -21,16 +22,41 @@ interface SnippetCardProps {
   onPin: (snippet: Snippet) => void;
 }
 
-const CATEGORY_ICONS: Record<string, string> = {
-  Work: '💼',
-  Personal: '👤',
-  Finance: '💳',
-  Medical: '🏥',
-  Legal: '⚖️',
-  Travel: '✈️',
-  Tech: '💻',
-  General: '📌',
+const CATEGORY_ICONS: Record<string, IconName> = {
+  Work: 'work-outline',
+  Personal: 'person-outline',
+  Finance: 'credit-card',
+  Medical: 'local-hospital',
+  Legal: 'gavel',
+  Travel: 'flight',
+  Tech: 'computer',
+  General: 'label-outline',
 };
+
+/** Icon on top of a user-chosen accent color; accents are mid/light tones. */
+const ON_ACCENT = '#1D1B20';
+
+interface CardActionProps {
+  icon: IconName;
+  label: string;
+  color: string;
+  onPress: () => void;
+}
+
+function CardAction({ icon, label, color, onPress }: CardActionProps) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      android_ripple={{ color: withAlpha(color, StateLayer.pressed * 2) }}
+      style={styles.action}
+    >
+      <Icon name={icon} size={18} color={color} />
+      <Text style={[Typography.labelLarge, { color }]}>{label}</Text>
+    </Pressable>
+  );
+}
 
 export const SnippetCard = React.memo(function SnippetCard({
   snippet,
@@ -49,54 +75,52 @@ export const SnippetCard = React.memo(function SnippetCard({
   const handleDelete = useCallback(() => onDelete(snippet), [onDelete, snippet]);
   const handlePin    = useCallback(() => onPin(snippet),    [onPin,    snippet]);
 
-  const icon = CATEGORY_ICONS[snippet.category] ?? '📌';
+  const icon = CATEGORY_ICONS[snippet.category] ?? 'label-outline';
+  const hasImage = (snippet.type === 'image' || snippet.type === 'both') && !!snippet.imageUri;
 
   return (
-    <Pressable
-      onPress={handlePress}
-      android_ripple={{ color: `${snippet.color}20` }}
+    <View
       style={[
         styles.card,
         {
-          borderColor: expanded ? `${snippet.color}55` : colors.outlineVariant,
-          backgroundColor: SurfaceLevel1,
+          backgroundColor: expanded ? colors.surfaceContainerHigh : colors.surfaceContainerLow,
         },
       ]}
-      accessibilityRole="button"
-      accessibilityLabel={snippet.title}
-      accessibilityState={{ expanded }}
     >
-      {/* ── Header row ── */}
-      <View style={styles.header}>
-        <View style={[styles.accentBar, { backgroundColor: snippet.color }]} />
-
-        <View style={styles.iconWrap}>
-          <Text style={styles.icon}>{icon}</Text>
+      {/* ── List item header ── */}
+      <Pressable
+        onPress={handlePress}
+        android_ripple={{ color: withAlpha(colors.onSurface, StateLayer.pressed) }}
+        style={styles.header}
+        accessibilityRole="button"
+        accessibilityLabel={snippet.title}
+        accessibilityState={{ expanded }}
+      >
+        <View style={[styles.avatar, { backgroundColor: snippet.color }]}>
+          <Icon name={icon} size={20} color={ON_ACCENT} />
         </View>
 
         <View style={styles.textBlock}>
           <View style={styles.titleRow}>
             <Text
-              style={[styles.title, { color: colors.onSurface }]}
+              style={[Typography.titleMedium, styles.title, { color: colors.onSurface }]}
               numberOfLines={1}
-              ellipsizeMode="tail"
             >
               {snippet.title}
             </Text>
             {snippet.pinned && (
-              <Text style={styles.pinStar}>⭐</Text>
+              <Icon name="push-pin" size={16} color={colors.primary} />
             )}
           </View>
           <Text
-            style={[styles.preview, { color: colors.onSurfaceVariant }]}
+            style={[Typography.bodyMedium, { color: colors.onSurfaceVariant }]}
             numberOfLines={1}
-            ellipsizeMode="tail"
           >
-            {snippet.type === 'image' ? '📷 Image' : snippet.content}
+            {snippet.type === 'image' ? 'Image' : snippet.content}
           </Text>
         </View>
 
-        {(snippet.type === 'image' || snippet.type === 'both') && snippet.imageUri && (
+        {hasImage && (
           <Image
             source={{ uri: snippet.imageUri }}
             style={styles.thumbnail}
@@ -104,33 +128,28 @@ export const SnippetCard = React.memo(function SnippetCard({
           />
         )}
 
-        <TouchableOpacity
+        <IconButton
+          icon="content-copy"
+          variant="tonal"
           onPress={handleCopy}
-          activeOpacity={0.7}
-          style={[styles.copyBtn, { borderColor: snippet.color }]}
-          accessibilityLabel="Copy"
-          hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
-        >
-          <Text style={styles.btnIcon}>📋</Text>
-          <Text style={[styles.btnLabel, { color: snippet.color }]}>Copy</Text>
-        </TouchableOpacity>
-
-        <Text style={[styles.chevron, { color: colors.onSurfaceVariant }]}>
-          {expanded ? '▲' : '▼'}
-        </Text>
-      </View>
+          accessibilityLabel={`Copy ${snippet.title}`}
+        />
+        <Icon
+          name={expanded ? 'expand-less' : 'expand-more'}
+          color={colors.onSurfaceVariant}
+        />
+      </Pressable>
 
       {/* ── Expanded section ── */}
       {expanded && (
         <>
-          {/* Full content / image preview */}
-          <View style={[styles.contentBox, { backgroundColor: `${snippet.color}0D`, borderTopColor: `${snippet.color}33` }]}>
+          <View style={styles.contentBox}>
             {(snippet.type === 'text' || snippet.type === 'both') && (
-              <Text style={[styles.contentText, { color: colors.onSurface }]}>
+              <Text style={[Typography.bodyMedium, { color: colors.onSurface }]} selectable>
                 {snippet.content}
               </Text>
             )}
-            {(snippet.type === 'image' || snippet.type === 'both') && snippet.imageUri && (
+            {hasImage && (
               <Image
                 source={{ uri: snippet.imageUri }}
                 style={styles.expandedImage}
@@ -139,169 +158,96 @@ export const SnippetCard = React.memo(function SnippetCard({
             )}
           </View>
 
-          {/* Action bar */}
-          <View style={[styles.actionBar, { borderTopColor: colors.outlineVariant }]}>
-            <TouchableOpacity
+          <View style={[styles.divider, { backgroundColor: colors.outlineVariant }]} />
+
+          <View style={styles.actionBar}>
+            <CardAction
+              icon="push-pin"
+              label={snippet.pinned ? 'Unpin' : 'Pin'}
+              color={colors.primary}
               onPress={handlePin}
-              activeOpacity={0.7}
-              style={styles.actionBtn}
-              accessibilityLabel={snippet.pinned ? 'Unpin' : 'Pin to top'}
-            >
-              <Text style={styles.actionIcon}>{snippet.pinned ? '📌' : '📍'}</Text>
-              <Text style={[styles.actionLabel, { color: snippet.pinned ? '#F5A623' : colors.onSurfaceVariant }]}>
-                {snippet.pinned ? 'Pinned' : 'Pin'}
-              </Text>
-            </TouchableOpacity>
-
-            <View style={[styles.actionDivider, { backgroundColor: colors.outlineVariant }]} />
-
-            <TouchableOpacity
-              onPress={handleEdit}
-              activeOpacity={0.7}
-              style={styles.actionBtn}
-              accessibilityLabel="Edit"
-            >
-              <Text style={styles.actionIcon}>✏️</Text>
-              <Text style={[styles.actionLabel, { color: colors.primary }]}>Edit</Text>
-            </TouchableOpacity>
-
-            <View style={[styles.actionDivider, { backgroundColor: colors.outlineVariant }]} />
-
-            <TouchableOpacity
-              onPress={handleDelete}
-              activeOpacity={0.7}
-              style={styles.actionBtn}
-              accessibilityLabel="Delete"
-            >
-              <Text style={styles.actionIcon}>🗑️</Text>
-              <Text style={[styles.actionLabel, { color: colors.error }]}>Delete</Text>
-            </TouchableOpacity>
+            />
+            <CardAction icon="edit" label="Edit" color={colors.primary} onPress={handleEdit} />
+            <CardAction icon="delete-outline" label="Delete" color={colors.error} onPress={handleDelete} />
           </View>
         </>
       )}
-    </Pressable>
+    </View>
   );
 });
 
 const styles = StyleSheet.create({
   card: {
-    borderWidth: 1,
-    borderRadius: 12,
-    marginHorizontal: 12,
-    marginVertical: 4,
+    borderRadius: Shape.medium,
+    marginHorizontal: Spacing.lg,
+    marginVertical: Spacing.xs,
     overflow: 'hidden',
   },
 
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 62,
+    minHeight: 72,
+    paddingLeft: Spacing.lg,
+    paddingRight: Spacing.md,
+    paddingVertical: Spacing.sm,
+    gap: Spacing.md,
   },
 
-  accentBar: {
-    width: 3,
-    alignSelf: 'stretch',
-    flexShrink: 0,
-  },
-
-  iconWrap: {
+  avatar: {
     width: 40,
+    height: 40,
+    borderRadius: Shape.full,
     alignItems: 'center',
     justifyContent: 'center',
-    flexShrink: 0,
   },
-  icon: { fontSize: 19 },
 
   textBlock: {
     flex: 1,
-    paddingVertical: 12,
-    paddingRight: 8,
-    gap: 3,
-    overflow: 'hidden',
+    gap: 2,
   },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: Spacing.xs,
   },
-  title: {
-    fontSize: 15,
-    fontWeight: '600',
-    letterSpacing: 0.1,
-    flexShrink: 1,
-  },
-  pinStar: {
-    fontSize: 11,
-    flexShrink: 0,
-  },
-  preview: {
-    fontSize: 12,
-    lineHeight: 17,
-  },
-
-  copyBtn: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 6,
-    paddingHorizontal: 8,
-    borderRadius: 8,
-    borderWidth: 1,
-    gap: 1,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    flexShrink: 0,
-  },
-  btnIcon: { fontSize: 13 },
-  btnLabel: { fontSize: 10, fontWeight: '700', letterSpacing: 0.4 },
-
-  chevron: {
-    fontSize: 9,
-    fontWeight: '700',
-    paddingHorizontal: 10,
-    flexShrink: 0,
-  },
+  title: { flexShrink: 1 },
 
   thumbnail: {
-    width: 44,
-    height: 44,
-    borderRadius: 6,
-    marginRight: 6,
-    flexShrink: 0,
+    width: 40,
+    height: 40,
+    borderRadius: Shape.small,
   },
+
   contentBox: {
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderTopWidth: 1,
-    gap: 8,
-  },
-  contentText: {
-    fontSize: 13,
-    lineHeight: 20,
+    paddingHorizontal: Spacing.lg,
+    paddingBottom: Spacing.md,
+    gap: Spacing.sm,
   },
   expandedImage: {
     width: '100%',
     height: 160,
-    borderRadius: 6,
+    borderRadius: Shape.small,
   },
 
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    marginHorizontal: Spacing.lg,
+  },
   actionBar: {
     flexDirection: 'row',
-    borderTopWidth: StyleSheet.hairlineWidth,
+    justifyContent: 'flex-end',
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.sm,
+    gap: Spacing.xs,
   },
-  actionBtn: {
-    flex: 1,
+  action: {
+    height: 40,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 11,
-    gap: 3,
-  },
-  actionDivider: {
-    width: StyleSheet.hairlineWidth,
-    alignSelf: 'stretch',
-  },
-  actionIcon: { fontSize: 14 },
-  actionLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.3,
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    borderRadius: Shape.full,
+    overflow: 'hidden',
   },
 });

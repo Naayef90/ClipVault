@@ -7,6 +7,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   View,
@@ -25,7 +26,9 @@ import { AppTextInput } from '../common/AppTextInput';
 import { RippleButton } from '../common/RippleButton';
 import { ColorPicker } from '../common/ColorPicker';
 import { validateSnippetForm, type ValidationResult } from '../../utils/validation';
-import { SurfaceLevel2, SurfaceLevel3 } from '../../utils/theme';
+import { Shape, Spacing, Typography } from '../../utils/theme';
+import { Icon, type IconName } from '../common/Icon';
+import { IconButton } from '../common/IconButton';
 import {
   saveSnippetImage,
   pickImageFromGallery,
@@ -39,10 +42,10 @@ interface SnippetFormModalProps {
   onCancel: () => void;
 }
 
-const TYPE_OPTIONS: { label: string; value: SnippetType }[] = [
-  { label: 'Text',  value: 'text'  },
-  { label: 'Image', value: 'image' },
-  { label: 'Both',  value: 'both'  },
+const TYPE_OPTIONS: { label: string; value: SnippetType; icon: IconName }[] = [
+  { label: 'Text',  value: 'text',  icon: 'notes' },
+  { label: 'Image', value: 'image', icon: 'image' },
+  { label: 'Both',  value: 'both',  icon: 'collections' },
 ];
 
 const EMPTY_FORM: SnippetFormData = {
@@ -60,7 +63,7 @@ export function SnippetFormModal({
   onSubmit,
   onCancel,
 }: SnippetFormModalProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const [form, setForm] = useState<SnippetFormData>(EMPTY_FORM);
   const [errors, setErrors] = useState<ValidationResult['errors']>({});
@@ -147,34 +150,17 @@ export function SnippetFormModal({
       statusBarTranslucent
     >
       <KeyboardAvoidingView
-        style={[styles.root, { backgroundColor: SurfaceLevel2 }]}
+        style={[styles.root, { backgroundColor: colors.surface }]}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        {/* Header */}
-        <View style={[styles.header, { borderBottomColor: colors.outlineVariant, paddingTop: Math.max(insets.top, 32) + 16 }]}>
-          <Pressable
-            onPress={onCancel}
-            android_ripple={{ color: `${colors.primary}40`, borderless: true }}
-            hitSlop={16}
-            style={styles.headerButton}
-          >
-            <Text style={[styles.headerButtonText, { color: colors.onSurfaceVariant }]}>
-              Cancel
-            </Text>
-          </Pressable>
-          <Text style={[styles.headerTitle, { color: colors.onSurface }]}>
-            {isEditing ? 'Edit Snippet' : 'New Snippet'}
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+        {/* Full-screen dialog top app bar */}
+        <View style={[styles.header, { paddingTop: Math.max(insets.top, 32) + 4 }]}>
+          <IconButton icon="close" onPress={onCancel} accessibilityLabel="Cancel" color={colors.onSurface} />
+          <Text style={[Typography.titleLarge, styles.headerTitle, { color: colors.onSurface }]}>
+            {isEditing ? 'Edit snippet' : 'New snippet'}
           </Text>
-          <Pressable
-            onPress={handleSubmit}
-            android_ripple={{ color: `${colors.primary}40`, borderless: true }}
-            hitSlop={16}
-            style={styles.headerButton}
-          >
-            <Text style={[styles.headerButtonText, { color: colors.primary, fontWeight: '700' }]}>
-              {isEditing ? 'Save' : 'Create'}
-            </Text>
-          </Pressable>
+          <RippleButton label={isEditing ? 'Save' : 'Create'} onPress={handleSubmit} />
         </View>
 
         <ScrollView
@@ -185,29 +171,34 @@ export function SnippetFormModal({
         >
           {/* Type selector */}
           <View style={styles.section}>
-            <Text style={[styles.sectionLabel, { color: colors.onSurfaceVariant }]}>
+            <Text style={[Typography.titleSmall, { color: colors.onSurfaceVariant }]}>
               Type
             </Text>
-            <View style={styles.typeSelector}>
-              {TYPE_OPTIONS.map((opt) => {
+            <View style={[styles.segmented, { borderColor: colors.outline }]}>
+              {TYPE_OPTIONS.map((opt, i) => {
                 const active = form.type === opt.value;
                 return (
                   <Pressable
                     key={opt.value}
                     onPress={() => setField('type', opt.value)}
-                    android_ripple={{ color: `${form.color}40` }}
+                    android_ripple={{ color: `${colors.onSurface}1A` }}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: active }}
                     style={[
-                      styles.typeOption,
-                      {
-                        backgroundColor: active ? form.color : SurfaceLevel3,
-                        borderColor: active ? form.color : colors.outlineVariant,
-                      },
+                      styles.segment,
+                      i > 0 && { borderLeftWidth: 1, borderLeftColor: colors.outline },
+                      active && { backgroundColor: colors.secondaryContainer },
                     ]}
                   >
+                    <Icon
+                      name={active ? 'check' : opt.icon}
+                      size={18}
+                      color={active ? colors.onSecondaryContainer : colors.onSurface}
+                    />
                     <Text
                       style={[
-                        styles.typeOptionText,
-                        { color: active ? '#FFFFFF' : colors.onSurfaceVariant },
+                        Typography.labelLarge,
+                        { color: active ? colors.onSecondaryContainer : colors.onSurface },
                       ]}
                     >
                       {opt.label}
@@ -218,9 +209,9 @@ export function SnippetFormModal({
             </View>
 
             {form.type === 'both' && (
-              <View style={styles.infoNote}>
-                <Text style={styles.infoNoteIcon}>ℹ️</Text>
-                <Text style={[styles.infoNoteText, { color: colors.onSurfaceVariant }]}>
+              <View style={[styles.infoNote, { backgroundColor: colors.tertiaryContainer }]}>
+                <Icon name="info-outline" size={20} color={colors.onTertiaryContainer} />
+                <Text style={[Typography.bodySmall, styles.infoNoteText, { color: colors.onTertiaryContainer }]}>
                   Android's clipboard can only hold one type of data at a time, so
                   text and image can't be copied together. When you tap Copy, you'll
                   get a <Text style={styles.infoNoteEmphasis}>Share</Text> option that
@@ -263,12 +254,12 @@ export function SnippetFormModal({
           {/* Image picker — image and both only */}
           {showImage && (
             <View style={styles.section}>
-              <Text style={[styles.sectionLabel, { color: colors.onSurfaceVariant }]}>
+              <Text style={[Typography.titleSmall, { color: colors.onSurfaceVariant }]}>
                 Image
               </Text>
-              <RippleButton label="Choose Image" onPress={handlePickImage} />
+              <RippleButton label="Choose image" icon="add-photo-alternate" variant="tonal" onPress={handlePickImage} />
               {errors.imageUri && (
-                <Text style={[styles.errorText, { color: colors.error }]}>
+                <Text style={[Typography.bodySmall, { color: colors.error }]}>
                   {errors.imageUri}
                 </Text>
               )}
@@ -281,10 +272,11 @@ export function SnippetFormModal({
                   />
                   <Pressable
                     onPress={() => setField('imageUri', undefined)}
-                    style={styles.imageRemoveBtn}
+                    style={[styles.imageRemoveBtn, { backgroundColor: colors.inverseSurface }]}
                     hitSlop={8}
+                    accessibilityLabel="Remove image"
                   >
-                    <Text style={styles.imageRemoveBtnText}>✕</Text>
+                    <Icon name="close" size={16} color={colors.inverseOnSurface} />
                   </Pressable>
                 </View>
               )}
@@ -293,15 +285,15 @@ export function SnippetFormModal({
 
           {/* Color */}
           <View style={styles.section}>
-            <Text style={[styles.sectionLabel, { color: colors.onSurfaceVariant }]}>
-              Accent Colour
+            <Text style={[Typography.titleSmall, { color: colors.onSurfaceVariant }]}>
+              Accent color
             </Text>
             <ColorPicker
               selected={form.color}
               onSelect={(c) => setField('color', c)}
             />
             {errors.color && (
-              <Text style={[styles.errorText, { color: colors.error }]}>
+              <Text style={[Typography.bodySmall, { color: colors.error }]}>
                 {errors.color}
               </Text>
             )}
@@ -309,7 +301,7 @@ export function SnippetFormModal({
 
           {/* Category */}
           <View style={styles.section}>
-            <Text style={[styles.sectionLabel, { color: colors.onSurfaceVariant }]}>
+            <Text style={[Typography.titleSmall, { color: colors.onSurfaceVariant }]}>
               Category
             </Text>
             <ScrollView
@@ -323,24 +315,21 @@ export function SnippetFormModal({
                   <Pressable
                     key={cat}
                     onPress={() => setField('category', cat)}
-                    android_ripple={{
-                      color: `${form.color}40`,
-                      borderless: false,
-                    }}
+                    android_ripple={{ color: `${colors.onSurface}1A` }}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: active }}
                     style={[
-                      styles.categoryChip,
-                      {
-                        backgroundColor: active
-                          ? `${form.color}30`
-                          : SurfaceLevel3,
-                        borderColor: active ? form.color : colors.outlineVariant,
-                      },
+                      styles.chip,
+                      active
+                        ? { backgroundColor: colors.secondaryContainer, borderColor: colors.secondaryContainer, paddingLeft: 8 }
+                        : { borderColor: colors.outlineVariant },
                     ]}
                   >
+                    {active && <Icon name="check" size={18} color={colors.onSecondaryContainer} />}
                     <Text
                       style={[
-                        styles.categoryChipText,
-                        { color: active ? form.color : colors.onSurfaceVariant },
+                        Typography.labelLarge,
+                        { color: active ? colors.onSecondaryContainer : colors.onSurfaceVariant },
                       ]}
                     >
                       {cat}
@@ -364,24 +353,19 @@ export function SnippetFormModal({
           {/* Preview */}
           {form.title.trim().length > 0 && (
             <View style={styles.section}>
-              <Text style={[styles.sectionLabel, { color: colors.onSurfaceVariant }]}>
+              <Text style={[Typography.titleSmall, { color: colors.onSurfaceVariant }]}>
                 Preview
               </Text>
               <View
-                style={[
-                  styles.preview,
-                  {
-                    backgroundColor: `${form.color}15`,
-                    borderLeftColor: form.color,
-                  },
-                ]}
+                style={[styles.preview, { backgroundColor: colors.surfaceContainerLow }]}
               >
-                <Text style={[styles.previewTitle, { color: colors.onSurface }]}>
+                <View style={[styles.previewDot, { backgroundColor: form.color }]} />
+                <Text style={[Typography.titleMedium, { color: colors.onSurface }]}>
                   {form.title || 'Untitled'}
                 </Text>
                 {showContent && (
                   <Text
-                    style={[styles.previewContent, { color: colors.onSurfaceVariant }]}
+                    style={[Typography.bodyMedium, { color: colors.onSurfaceVariant }]}
                     numberOfLines={3}
                   >
                     {form.content || '(empty)'}
@@ -395,8 +379,8 @@ export function SnippetFormModal({
                   />
                 )}
                 {showImage && !form.imageUri && (
-                  <Text style={[styles.previewContent, { color: colors.onSurfaceVariant }]}>
-                    📷 No image selected
+                  <Text style={[Typography.bodyMedium, { color: colors.onSurfaceVariant }]}>
+                    No image selected
                   </Text>
                 )}
               </View>
@@ -415,102 +399,71 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  headerButton: {
-    paddingHorizontal: 4,
-    paddingVertical: 4,
-    minWidth: 60,
+    paddingLeft: Spacing.xs,
+    paddingRight: Spacing.lg,
+    paddingBottom: Spacing.sm,
+    gap: Spacing.xs,
   },
   headerTitle: {
-    fontSize: 17,
-    fontWeight: '600',
-    letterSpacing: 0.15,
-  },
-  headerButtonText: {
-    fontSize: 15,
-    fontWeight: '500',
+    flex: 1,
+    marginLeft: Spacing.xs,
   },
   scroll: {
     flex: 1,
   },
   scrollContent: {
-    padding: 20,
-    gap: 20,
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.sm,
+    gap: Spacing.xl,
     paddingBottom: 48,
   },
-  typeSelector: {
+  segmented: {
     flexDirection: 'row',
-    gap: 8,
-  },
-  typeOption: {
-    flex: 1,
-    paddingVertical: 9,
-    borderRadius: 8,
     borderWidth: 1,
-    alignItems: 'center',
+    borderRadius: Shape.full,
+    overflow: 'hidden',
   },
-  typeOptionText: {
-    fontSize: 13,
-    fontWeight: '600',
+  segment: {
+    flex: 1,
+    height: 40,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.sm,
   },
   infoNote: {
     flexDirection: 'row',
-    gap: 8,
-    marginTop: 10,
-    padding: 12,
-    borderRadius: 10,
-    backgroundColor: 'rgba(249,115,22,0.10)',
-    borderWidth: 1,
-    borderColor: 'rgba(249,115,22,0.30)',
-  },
-  infoNoteIcon: {
-    fontSize: 14,
-    lineHeight: 19,
+    gap: Spacing.md,
+    marginTop: Spacing.md,
+    padding: Spacing.lg,
+    borderRadius: Shape.medium,
   },
   infoNoteText: {
     flex: 1,
-    fontSize: 12,
-    lineHeight: 18,
   },
   infoNoteEmphasis: {
     fontWeight: '700',
-    color: '#F97316',
   },
   contentInput: {
     minHeight: 120,
   },
   section: {
-    gap: 8,
-  },
-  sectionLabel: {
-    fontSize: 12,
-    fontWeight: '500',
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
+    gap: Spacing.sm,
   },
   categoryRow: {
     flexDirection: 'row',
-    gap: 8,
-    paddingVertical: 4,
+    gap: Spacing.sm,
+    paddingVertical: Spacing.xs,
   },
-  categoryChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
+  chip: {
+    height: 32,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: Shape.small,
     borderWidth: 1,
-  },
-  categoryChipText: {
-    fontSize: 13,
-    fontWeight: '500',
-  },
-  errorText: {
-    fontSize: 12,
-    marginTop: 2,
+    overflow: 'hidden',
   },
   imagePreviewWrap: {
     alignSelf: 'flex-start',
@@ -519,41 +472,32 @@ const styles = StyleSheet.create({
   imagePreview: {
     width: 120,
     height: 120,
-    borderRadius: 8,
+    borderRadius: Shape.medium,
   },
   imageRemoveBtn: {
     position: 'absolute',
     top: -8,
     right: -8,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: '#E85D5D',
+    width: 28,
+    height: 28,
+    borderRadius: Shape.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  imageRemoveBtnText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: '700',
-  },
   preview: {
-    borderLeftWidth: 4,
-    borderRadius: 4,
-    padding: 12,
-    gap: 6,
+    borderRadius: Shape.medium,
+    padding: Spacing.lg,
+    gap: Spacing.xs,
   },
-  previewTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  previewContent: {
-    fontSize: 13,
-    lineHeight: 18,
+  previewDot: {
+    width: 24,
+    height: 4,
+    borderRadius: Shape.full,
+    marginBottom: Spacing.xs,
   },
   previewImage: {
     width: '100%',
     height: 80,
-    borderRadius: 4,
+    borderRadius: Shape.small,
   },
 });

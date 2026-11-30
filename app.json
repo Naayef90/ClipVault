@@ -9,7 +9,7 @@
     "platforms": [
       "android"
     ],
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "android": {
       "package": "com.clipboardsnippetboard.app",
       "versionCode": 1,

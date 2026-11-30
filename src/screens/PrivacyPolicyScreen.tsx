@@ -3,7 +3,6 @@ import {
   Animated,
   BackHandler,
   Dimensions,
-  Pressable,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -12,7 +11,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
-import { SurfaceLevel2, SurfaceLevel3 } from '../utils/theme';
+import { Shape, Spacing, Typography } from '../utils/theme';
+import { IconButton } from '../components/common/IconButton';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 
@@ -69,7 +69,7 @@ const SECTIONS = [
 ];
 
 export function PrivacyPolicyScreen({ visible, onClose }: PrivacyPolicyScreenProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const slideAnim = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
   // Stays true while the slide-out animation runs, so the sheet unmounts only
@@ -103,20 +103,15 @@ export function PrivacyPolicyScreen({ visible, onClose }: PrivacyPolicyScreenPro
     <Animated.View
       style={[
         StyleSheet.absoluteFill,
-        { backgroundColor: SurfaceLevel2, transform: [{ translateY: slideAnim }], elevation: 32 },
+        { backgroundColor: colors.surface, transform: [{ translateY: slideAnim }], elevation: 32 },
       ]}
     >
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
-      {/* Header */}
-      <View style={[styles.header, {
-        borderBottomColor: colors.outlineVariant,
-        paddingTop: Math.max(insets.top, 32) + 8,
-      }]}>
-        <Text style={[styles.headerTitle, { color: colors.onSurface }]}>Privacy Policy</Text>
-        <Pressable onPress={onClose} hitSlop={16} style={styles.closeBtn}>
-          <Text style={[styles.closeText, { color: colors.onSurfaceVariant }]}>✕</Text>
-        </Pressable>
+      {/* Top app bar */}
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 32) + 4 }]}>
+        <IconButton icon="arrow-back" onPress={onClose} accessibilityLabel="Back" color={colors.onSurface} />
+        <Text style={[Typography.titleLarge, { color: colors.onSurface }]}>Privacy policy</Text>
       </View>
 
       <ScrollView
@@ -125,16 +120,16 @@ export function PrivacyPolicyScreen({ visible, onClose }: PrivacyPolicyScreenPro
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={[styles.lastUpdated, { color: colors.onSurfaceVariant }]}>
+        <Text style={[Typography.bodySmall, styles.lastUpdated, { color: colors.onSurfaceVariant }]}>
           Last updated: November 2026
         </Text>
 
         {SECTIONS.map((section) => (
-          <View key={section.title} style={[styles.card, { backgroundColor: SurfaceLevel3 }]}>
-            <Text style={[styles.sectionTitle, { color: colors.onSurface }]}>
+          <View key={section.title} style={[styles.card, { backgroundColor: colors.surfaceContainerLow }]}>
+            <Text style={[Typography.titleMedium, { color: colors.onSurface }]}>
               {section.title}
             </Text>
-            <Text style={[styles.sectionBody, { color: colors.onSurfaceVariant }]}>
+            <Text style={[Typography.bodyMedium, { color: colors.onSurfaceVariant }]}>
               {section.body}
             </Text>
           </View>
@@ -150,17 +145,12 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingBottom: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingLeft: Spacing.xs,
+    paddingRight: Spacing.lg,
+    paddingBottom: Spacing.sm,
+    gap: Spacing.xs,
   },
-  headerTitle: { fontSize: 20, fontWeight: '700', letterSpacing: 0.15 },
-  closeBtn: { padding: 8, borderRadius: 100 },
-  closeText: { fontSize: 18, fontWeight: '600' },
-  scroll: { padding: 16, gap: 10 },
-  lastUpdated: { fontSize: 12, marginBottom: 4, marginLeft: 2 },
-  card: { borderRadius: 14, padding: 16, gap: 8 },
-  sectionTitle: { fontSize: 15, fontWeight: '700' },
-  sectionBody: { fontSize: 14, lineHeight: 21 },
+  scroll: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, gap: Spacing.md },
+  lastUpdated: { marginLeft: Spacing.xs },
+  card: { borderRadius: Shape.large, padding: Spacing.lg, gap: Spacing.sm },
 });

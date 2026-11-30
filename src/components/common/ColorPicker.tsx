@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 import { SNIPPET_ACCENT_COLORS } from '../../types';
 import { useTheme } from '../../context/ThemeContext';
+import { Icon } from './Icon';
 
 interface ColorPickerProps {
   selected: string;
@@ -32,20 +33,17 @@ export function ColorPicker({ selected, onSelect }: ColorPickerProps) {
             style={styles.swatch}
             accessibilityRole="radio"
             accessibilityState={{ checked: isSelected }}
+            accessibilityLabel={`Accent color ${color}`}
           >
             <View
               style={[
                 styles.circle,
                 { backgroundColor: color },
-                isSelected && {
-                  borderWidth: 3,
-                  borderColor: colors.onSurface,
-                },
               ]}
             />
             {isSelected && (
-              <View style={[styles.checkmark, { borderColor: color }]}>
-                <View style={[styles.checkInner, { backgroundColor: color }]} />
+              <View style={[styles.checkmark, { borderColor: colors.onSurface }]}>
+                <Icon name="check" size={20} color="#1D1B20" />
               </View>
             )}
           </Pressable>
@@ -84,10 +82,5 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  checkInner: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
   },
 });

@@ -12,7 +12,6 @@ import BottomSheet, {
 } from '@gorhom/bottom-sheet';
 import type { Snippet } from '../../types';
 import { useTheme } from '../../context/ThemeContext';
-import { SurfaceLevel3 } from '../../utils/theme';
 
 interface BottomSheetActionsProps {
   snippet: Snippet | null;
@@ -110,7 +109,7 @@ export function BottomSheetActions({
       enablePanDownToClose
       onClose={onClose}
       backdropComponent={renderBackdrop}
-      backgroundStyle={[styles.sheetBackground, { backgroundColor: SurfaceLevel3 }]}
+      backgroundStyle={[styles.sheetBackground, { backgroundColor: colors.surfaceContainerLow }]}
       handleIndicatorStyle={{ backgroundColor: colors.outlineVariant }}
     >
       <BottomSheetView style={styles.content}>
@@ -158,8 +157,8 @@ export function BottomSheetActions({
 
 const styles = StyleSheet.create({
   sheetBackground: {
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
   },
   content: {
     flex: 1,

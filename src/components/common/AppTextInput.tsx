@@ -7,6 +7,7 @@ import {
   type TextInputProps,
 } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
+import { Shape, Typography } from '../../utils/theme';
 
 interface AppTextInputProps extends TextInputProps {
   label: string;
@@ -32,19 +33,24 @@ export const AppTextInput = forwardRef<TextInput, AppTextInputProps>(
       ? colors.primary
       : colors.onSurfaceVariant;
 
+    // M3 outlined text field with the label resting on the outline.
     return (
       <View style={styles.wrapper}>
-        <Text style={[styles.label, { color: labelColor }]}>{label}</Text>
         <View
           style={[
             styles.inputContainer,
-            {
-              borderColor,
-              borderWidth: focused ? 2 : 1,
-              backgroundColor: colors.surfaceVariant + '40',
-            },
+            { borderColor, borderWidth: focused || error ? 2 : 1 },
           ]}
         >
+          <Text
+            style={[
+              Typography.bodySmall,
+              styles.label,
+              { color: labelColor, backgroundColor: colors.surface },
+            ]}
+          >
+            {label}
+          </Text>
           <TextInput
             ref={ref}
             value={value}
@@ -52,6 +58,7 @@ export const AppTextInput = forwardRef<TextInput, AppTextInputProps>(
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
             style={[
+              Typography.bodyLarge,
               styles.input,
               { color: colors.onSurface },
               style,
@@ -61,21 +68,24 @@ export const AppTextInput = forwardRef<TextInput, AppTextInputProps>(
             selectionColor={`${colors.primary}60`}
             {...rest}
           />
-          {maxLength !== undefined && (
-            <Text style={[styles.counter, { color: colors.onSurfaceVariant }]}>
-              {value.length}/{maxLength}
-            </Text>
-          )}
         </View>
-        {(error || helper) && (
-          <Text
-            style={[
-              styles.helper,
-              { color: error ? colors.error : colors.onSurfaceVariant },
-            ]}
-          >
-            {error ?? helper}
-          </Text>
+        {(error || helper || maxLength !== undefined) && (
+          <View style={styles.supportingRow}>
+            <Text
+              style={[
+                Typography.bodySmall,
+                styles.helper,
+                { color: error ? colors.error : colors.onSurfaceVariant },
+              ]}
+            >
+              {error ?? helper ?? ''}
+            </Text>
+            {maxLength !== undefined && (
+              <Text style={[Typography.bodySmall, { color: colors.onSurfaceVariant }]}>
+                {value.length}/{maxLength}
+              </Text>
+            )}
+          </View>
         )}
       </View>
     );
@@ -87,38 +97,30 @@ AppTextInput.displayName = 'AppTextInput';
 const styles = StyleSheet.create({
   wrapper: {
     gap: 4,
+    paddingTop: 8,
   },
   label: {
-    fontSize: 12,
-    fontWeight: '500',
-    letterSpacing: 0.5,
-    marginBottom: 2,
+    position: 'absolute',
+    top: -9,
+    left: 12,
+    paddingHorizontal: 4,
   },
   inputContainer: {
-    borderRadius: 4,
-    borderTopLeftRadius: 4,
-    borderTopRightRadius: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 8,
+    borderRadius: Shape.extraSmall,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    minHeight: 56,
+    justifyContent: 'center',
   },
   input: {
-    flex: 1,
-    fontSize: 16,
-    lineHeight: 24,
     padding: 0,
     margin: 0,
     textAlignVertical: 'top',
   },
-  counter: {
-    fontSize: 11,
-    marginBottom: 2,
+  supportingRow: {
+    flexDirection: 'row',
+    paddingHorizontal: 16,
+    gap: 16,
   },
-  helper: {
-    fontSize: 12,
-    marginTop: 2,
-    marginLeft: 12,
-  },
+  helper: { flex: 1 },
 });

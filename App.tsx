@@ -9,7 +9,8 @@ import * as Network from 'expo-network';
 
 import { initializeMMKV } from './src/storage/mmkvInstance';
 import { BillingStorage } from './src/storage/BillingStorage';
-import { ThemeProvider } from './src/context/ThemeContext';
+import { ThemeProvider, useTheme } from './src/context/ThemeContext';
+import { Typography } from './src/utils/theme';
 import { SnippetProvider } from './src/context/SnippetContext';
 import { BillingProvider } from './src/context/BillingContext';
 import { HomeScreen } from './src/screens/HomeScreen';
@@ -64,15 +65,20 @@ export default function App() {
   }
 
   if (bootState === 'no-internet') {
-    return <NoInternetScreen onRetry={handleRetry} />;
+    return (
+      <ThemeProvider>
+        <StatusBar style="auto" />
+        <NoInternetScreen onRetry={handleRetry} />
+      </ThemeProvider>
+    );
   }
 
   if (bootState === 'error') {
     return (
-      <View style={styles.errorRoot}>
-        <Text style={styles.errorTitle}>Initialization Failed</Text>
-        <Text style={styles.errorBody}>{bootError}</Text>
-      </View>
+      <ThemeProvider>
+        <StatusBar style="auto" />
+        <BootError message={bootError} />
+      </ThemeProvider>
     );
   }
 
@@ -82,7 +88,7 @@ export default function App() {
         <ThemeProvider>
           <BillingProvider>
             <SnippetProvider>
-              <StatusBar style="light" />
+              <StatusBar style="auto" />
               <HomeScreen />
             </SnippetProvider>
           </BillingProvider>
@@ -92,27 +98,30 @@ export default function App() {
   );
 }
 
+function BootError({ message }: { message: string | null }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.errorRoot, { backgroundColor: colors.surface }]}>
+      <Text style={[Typography.headlineSmall, { color: colors.error }]}>Initialization failed</Text>
+      <Text style={[Typography.bodyMedium, styles.errorBody, { color: colors.onSurfaceVariant }]}>
+        {message}
+      </Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
   errorRoot: {
     flex: 1,
-    backgroundColor: '#1C1B1F',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 32,
     gap: 12,
   },
-  errorTitle: {
-    color: '#F2B8B5',
-    fontSize: 20,
-    fontWeight: '700',
-  },
   errorBody: {
-    color: '#CAC4D0',
-    fontSize: 14,
     textAlign: 'center',
-    lineHeight: 22,
   },
 });

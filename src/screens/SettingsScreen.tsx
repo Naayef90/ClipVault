@@ -10,7 +10,6 @@ import {
   StatusBar,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
@@ -20,7 +19,9 @@ import { useSnackbar } from '../hooks/useSnackbar';
 import { SnackbarHost } from '../components/common/SnackbarHost';
 import { SnippetStorage } from '../storage/SnippetStorage';
 import * as Clipboard from 'expo-clipboard';
-import { SurfaceLevel1, SurfaceLevel2, SurfaceLevel3 } from '../utils/theme';
+import { Shape, Spacing, StateLayer, Typography, withAlpha } from '../utils/theme';
+import { Icon, type IconName } from '../components/common/Icon';
+import { IconButton } from '../components/common/IconButton';
 import { PrivacyPolicyScreen } from './PrivacyPolicyScreen';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
@@ -31,7 +32,7 @@ interface SettingsScreenProps {
 }
 
 interface SettingsRowProps {
-  icon: string;
+  icon: IconName;
   label: string;
   sublabel?: string;
   value?: string;
@@ -42,34 +43,37 @@ interface SettingsRowProps {
 
 function SettingsRow({ icon, label, sublabel, value, onPress, destructive, disabled }: SettingsRowProps) {
   const { colors } = useTheme();
+  const interactive = !!onPress && !disabled;
+  const accent = destructive ? colors.error : colors.onSurfaceVariant;
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={onPress}
-      disabled={disabled || !onPress}
-      activeOpacity={0.6}
-      style={[styles.row, { opacity: disabled ? 0.4 : 1 }]}
+      disabled={!interactive}
+      accessibilityRole={interactive ? 'button' : undefined}
+      android_ripple={interactive ? { color: withAlpha(colors.onSurface, StateLayer.pressed) } : undefined}
+      style={[styles.row, { opacity: disabled && onPress ? 0.38 : 1 }]}
     >
-      <Text style={styles.rowIcon}>{icon}</Text>
+      <Icon name={icon} color={accent} />
       <View style={styles.rowText}>
-        <Text style={[styles.rowLabel, { color: destructive ? colors.error : colors.onSurface }]}>
+        <Text style={[Typography.bodyLarge, { color: destructive ? colors.error : colors.onSurface }]}>
           {label}
         </Text>
         {sublabel ? (
-          <Text style={[styles.rowSublabel, { color: colors.onSurfaceVariant }]}>{sublabel}</Text>
+          <Text style={[Typography.bodyMedium, { color: colors.onSurfaceVariant }]}>{sublabel}</Text>
         ) : null}
       </View>
       {value ? (
-        <Text style={[styles.rowValue, { color: colors.onSurfaceVariant }]}>{value}</Text>
-      ) : onPress ? (
-        <Text style={[styles.rowChevron, { color: colors.outlineVariant }]}>›</Text>
+        <Text style={[Typography.labelLarge, { color: colors.onSurfaceVariant }]}>{value}</Text>
+      ) : interactive ? (
+        <Icon name="chevron-right" color={colors.onSurfaceVariant} />
       ) : null}
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 
-function SectionHeader({ title, colors }: { title: string; colors: { onSurfaceVariant: string } }) {
+function SectionHeader({ title, colors }: { title: string; colors: { primary: string } }) {
   return (
-    <Text style={[styles.sectionHeader, { color: colors.onSurfaceVariant }]}>
+    <Text style={[Typography.titleSmall, styles.sectionHeader, { color: colors.primary }]}>
       {title}
     </Text>
   );
@@ -80,7 +84,7 @@ function Divider({ colors }: { colors: { outlineVariant: string } }) {
 }
 
 export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const { isAdsRemoved, purchaseAdsRemoval } = useInAppBilling();
   const { snippets, deleteSnippet } = useSnippets();
@@ -137,7 +141,7 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
     setLoading('ads');
     try {
       await purchaseAdsRemoval();
-      await showSnackbar('Ads removed. Thank you! ❤️', 'success');
+      await showSnackbar('Ads removed. Thank you!', 'success');
     } catch {
       await showSnackbar('Purchases not available yet. Coming soon!', 'info');
     } finally {
@@ -192,21 +196,16 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
       <Animated.View
         style={[
           styles.sheet,
-          { backgroundColor: SurfaceLevel2 },
+          { backgroundColor: colors.surface },
           { transform: [{ translateY: slideAnim }] },
         ]}
       >
-        <StatusBar barStyle="dark-content" />
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
-        {/* Header */}
-        <View style={[styles.header, {
-          borderBottomColor: colors.outlineVariant,
-          paddingTop: Math.max(insets.top, 32) + 8,
-        }]}>
-          <Text style={[styles.headerTitle, { color: colors.onSurface }]}>Settings</Text>
-          <Pressable onPress={onClose} hitSlop={16} style={styles.closeBtn}>
-            <Text style={[styles.closeText, { color: colors.onSurfaceVariant }]}>✕</Text>
-          </Pressable>
+        {/* Top app bar */}
+        <View style={[styles.header, { paddingTop: Math.max(insets.top, 32) + 4 }]}>
+          <IconButton icon="arrow-back" onPress={onClose} accessibilityLabel="Back" color={colors.onSurface} />
+          <Text style={[Typography.titleLarge, { color: colors.onSurface }]}>Settings</Text>
         </View>
 
         <ScrollView
@@ -216,11 +215,11 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
           keyboardShouldPersistTaps="handled"
         >
           {/* ── Monetization ─────────────────────────────────────────── */}
-          <SectionHeader title="MONETIZATION" colors={colors} />
-          <View style={[styles.card, { backgroundColor: SurfaceLevel3 }]}>
+          <SectionHeader title="Ads" colors={colors} />
+          <View style={[styles.card, { backgroundColor: colors.surfaceContainerLow }]}>
             {isAdsRemoved ? (
               <SettingsRow
-                icon="⭐"
+                icon="workspace-premium"
                 label="Ads Removed"
                 sublabel="You're enjoying an ad-free experience"
                 value="Active"
@@ -228,7 +227,7 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
               />
             ) : (
               <SettingsRow
-                icon="⚡"
+                icon="workspace-premium"
                 label="Remove Ads"
                 sublabel="One-time purchase for lifetime ad-free"
                 onPress={loading === 'ads' ? undefined : handleRemoveAds}
@@ -237,7 +236,7 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
             )}
             <Divider colors={colors} />
             <SettingsRow
-              icon={isAdsRemoved ? '✅' : '🌐'}
+              icon={isAdsRemoved ? 'cloud-done' : 'wifi'}
               label={isAdsRemoved ? 'Offline Access' : 'Internet Required'}
               sublabel={
                 isAdsRemoved
@@ -249,10 +248,10 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
           </View>
 
           {/* ── Widget ───────────────────────────────────────────────── */}
-          <SectionHeader title="HOME SCREEN WIDGET" colors={colors} />
-          <View style={[styles.card, { backgroundColor: SurfaceLevel3 }]}>
+          <SectionHeader title="Home screen widget" colors={colors} />
+          <View style={[styles.card, { backgroundColor: colors.surfaceContainerLow }]}>
             <SettingsRow
-              icon="🟦"
+              icon="widgets"
               label="2 sizes available"
               sublabel={'Long-press home screen → "Widgets" → search "ClipVault"'}
               disabled
@@ -260,33 +259,32 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
             <Divider colors={colors} />
             <View style={[styles.widgetSizesRow, { paddingHorizontal: 16, paddingVertical: 12 }]}>
               {[
-                { name: 'Slim',     cells: '3×1', emoji: '▬' },
-                { name: 'Standard', cells: '3×2', emoji: '▭' },
+                { name: 'Slim',     cells: '3×1', icon: 'view-stream' as const },
+                { name: 'Standard', cells: '3×2', icon: 'view-agenda' as const },
               ].map(size => (
-                <View key={size.name} style={[styles.sizeChip, { backgroundColor: SurfaceLevel1, borderColor: colors.outlineVariant }]}>
-                  <Text style={{ fontSize: 18 }}>{size.emoji}</Text>
-                  <Text style={[styles.sizeName, { color: colors.onSurface }]}>{size.name}</Text>
-                  <Text style={[styles.sizeCells, { color: colors.onSurfaceVariant }]}>{size.cells}</Text>
-                  <Text style={[styles.sizeCount, { color: colors.onSurfaceVariant }]}>Scrollable</Text>
+                <View key={size.name} style={[styles.sizeChip, { borderColor: colors.outlineVariant }]}>
+                  <Icon name={size.icon} color={colors.primary} />
+                  <Text style={[Typography.labelLarge, { color: colors.onSurface }]}>{size.name}</Text>
+                  <Text style={[Typography.labelSmall, { color: colors.onSurfaceVariant }]}>{size.cells} · Scrollable</Text>
                 </View>
               ))}
             </View>
           </View>
 
           {/* ── Data ─────────────────────────────────────────────────── */}
-          <SectionHeader title="DATA MANAGEMENT" colors={colors} />
-          <View style={[styles.card, { backgroundColor: SurfaceLevel3 }]}>
-            <SettingsRow icon="📊" label="Snippets Stored" value={`${snippets.length}`} disabled />
+          <SectionHeader title="Data" colors={colors} />
+          <View style={[styles.card, { backgroundColor: colors.surfaceContainerLow }]}>
+            <SettingsRow icon="inventory-2" label="Snippets Stored" value={`${snippets.length}`} disabled />
             <Divider colors={colors} />
             <SettingsRow
-              icon="📤"
+              icon="file-upload"
               label="Export All Snippets"
               sublabel="Copies all snippets as JSON to clipboard"
               onPress={handleExport}
             />
             <Divider colors={colors} />
             <SettingsRow
-              icon="🗑️"
+              icon="delete-sweep"
               label="Clear All Snippets"
               sublabel="Permanently delete every snippet"
               onPress={handleClearAll}
@@ -295,14 +293,14 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
           </View>
 
           {/* ── About ────────────────────────────────────────────────── */}
-          <SectionHeader title="ABOUT" colors={colors} />
-          <View style={[styles.card, { backgroundColor: SurfaceLevel3 }]}>
-            <SettingsRow icon="📱" label="App Name" value="ClipVault" disabled />
+          <SectionHeader title="About" colors={colors} />
+          <View style={[styles.card, { backgroundColor: colors.surfaceContainerLow }]}>
+            <SettingsRow icon="apps" label="App Name" value="ClipVault" disabled />
             <Divider colors={colors} />
-            <SettingsRow icon="🏷️" label="Version" value="1.0.0" disabled />
+            <SettingsRow icon="info-outline" label="Version" value="1.0.0" disabled />
             <Divider colors={colors} />
             <SettingsRow
-              icon="🔒"
+              icon="privacy-tip"
               label="Privacy Policy"
               sublabel="How we handle your data"
               onPress={() => setPrivacyVisible(true)}
@@ -326,7 +324,7 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
 const styles = StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: 'rgba(0,0,0,0.32)',
   },
   sheet: {
     position: 'absolute',
@@ -339,44 +337,36 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingBottom: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingLeft: Spacing.xs,
+    paddingRight: Spacing.lg,
+    paddingBottom: Spacing.sm,
+    gap: Spacing.xs,
   },
-  headerTitle: { fontSize: 20, fontWeight: '700', letterSpacing: 0.15 },
-  closeBtn: { padding: 8, borderRadius: 100 },
-  closeText: { fontSize: 18, fontWeight: '600' },
   scrollView: { flex: 1 },
-  scroll: { padding: 16, gap: 6, paddingTop: 8 },
+  scroll: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.lg },
   sectionHeader: {
-    fontSize: 11,
-    fontWeight: '600',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    marginTop: 8,
-    marginBottom: 6,
-    marginLeft: 4,
+    marginTop: Spacing.xl,
+    marginBottom: Spacing.sm,
+    marginLeft: Spacing.lg,
   },
-  card: { borderRadius: 14, overflow: 'hidden' },
+  card: { borderRadius: Shape.large, overflow: 'hidden' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    gap: 14,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
+    gap: Spacing.lg,
     minHeight: 56,
   },
-  rowIcon: { fontSize: 20, width: 28, textAlign: 'center' },
-  rowText: { flex: 1, gap: 2 },
-  rowLabel: { fontSize: 15, fontWeight: '500' },
-  rowSublabel: { fontSize: 12, lineHeight: 17 },
-  rowValue: { fontSize: 13, fontWeight: '500' },
-  rowChevron: { fontSize: 20, fontWeight: '300' },
-  divider: { height: StyleSheet.hairlineWidth, marginLeft: 58 },
-  widgetSizesRow: { flexDirection: 'row', gap: 8 },
-  sizeChip: { flex: 1, alignItems: 'center', borderRadius: 10, borderWidth: 1, paddingVertical: 10, gap: 3 },
-  sizeName:  { fontSize: 12, fontWeight: '700' },
-  sizeCells: { fontSize: 10 },
-  sizeCount: { fontSize: 10, fontWeight: '600' },
+  rowText: { flex: 1 },
+  divider: { height: StyleSheet.hairlineWidth, marginLeft: 56 },
+  widgetSizesRow: { flexDirection: 'row', gap: Spacing.sm },
+  sizeChip: {
+    flex: 1,
+    alignItems: 'center',
+    borderRadius: Shape.medium,
+    borderWidth: 1,
+    paddingVertical: Spacing.md,
+    gap: Spacing.xs,
+  },
 });

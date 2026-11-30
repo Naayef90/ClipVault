@@ -1,26 +1,27 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { useTheme } from '../context/ThemeContext';
+import { Spacing, Typography } from '../utils/theme';
+import { Icon } from '../components/common/Icon';
+import { RippleButton } from '../components/common/RippleButton';
 
 interface NoInternetScreenProps {
   onRetry: () => void;
 }
 
 export function NoInternetScreen({ onRetry }: NoInternetScreenProps) {
+  const { colors } = useTheme();
   return (
-    <View style={styles.root}>
-      <Text style={styles.emoji}>📡</Text>
-      <Text style={styles.title}>No Internet Connection</Text>
-      <Text style={styles.body}>
+    <View style={[styles.root, { backgroundColor: colors.surface }]}>
+      <Icon name="wifi-off" size={56} color={colors.onSurfaceVariant} />
+      <Text style={[Typography.headlineSmall, styles.center, { color: colors.onSurface }]}>
+        No internet connection
+      </Text>
+      <Text style={[Typography.bodyMedium, styles.center, { color: colors.onSurfaceVariant }]}>
         ClipVault requires an internet connection to run.{'\n'}
         Please connect to Wi-Fi or mobile data and try again.
       </Text>
-      <Pressable
-        onPress={onRetry}
-        android_ripple={{ color: 'rgba(255,255,255,0.2)' }}
-        style={styles.button}
-      >
-        <Text style={styles.buttonText}>Try Again</Text>
-      </Pressable>
+      <RippleButton label="Try again" icon="refresh" onPress={onRetry} style={styles.button} />
     </View>
   );
 }
@@ -28,38 +29,11 @@ export function NoInternetScreen({ onRetry }: NoInternetScreenProps) {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#1C1B1F',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 32,
-    gap: 16,
+    padding: Spacing.xxl,
+    gap: Spacing.lg,
   },
-  emoji: {
-    fontSize: 56,
-    marginBottom: 8,
-  },
-  title: {
-    color: '#E6E1E5',
-    fontSize: 22,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  body: {
-    color: '#CAC4D0',
-    fontSize: 14,
-    textAlign: 'center',
-    lineHeight: 22,
-  },
-  button: {
-    marginTop: 8,
-    backgroundColor: '#6750A4',
-    paddingHorizontal: 32,
-    paddingVertical: 14,
-    borderRadius: 24,
-  },
-  buttonText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '700',
-  },
+  center: { textAlign: 'center' },
+  button: { alignSelf: 'center', marginTop: Spacing.sm },
 });
