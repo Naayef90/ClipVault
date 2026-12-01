@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Snippet, SnippetFormData } from '../types';
 import { useSnippets } from '../context/SnippetContext';
 import { useTheme } from '../context/ThemeContext';
-import { useInAppBilling } from '../hooks/useInAppBilling';
+import { purchaseOutcomeMessage, useInAppBilling } from '../hooks/useInAppBilling';
 import { useClipboardManager } from '../hooks/useClipboardManager';
 import { useSnackbar } from '../hooks/useSnackbar';
 import { SnippetGrid } from '../components/features/SnippetGrid';
@@ -33,7 +33,7 @@ export function HomeScreen() {
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const { snippets, isLoading, addSnippet, updateSnippet, deleteSnippet, togglePin } = useSnippets();
-  const { isAdsRemoved, purchaseAdsRemoval } = useInAppBilling();
+  const { isAdsRemoved, removeAdsPrice, purchaseAdsRemoval } = useInAppBilling();
   const { copyToClipboard } = useClipboardManager();
   const { current: snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
@@ -144,21 +144,26 @@ export function HomeScreen() {
   }, [addSnippet, updateSnippet, showSnackbar]);
 
   const handleRemoveAds = useCallback(() => {
-    Alert.alert('Remove Ads', 'Purchase lifetime ad-free experience?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Purchase',
-        onPress: async () => {
-          try {
-            await purchaseAdsRemoval();
-            await showSnackbar('Ads removed. Thank you!', 'success');
-          } catch {
-            await showSnackbar('Purchases not available yet. Coming soon!', 'info');
-          }
+    const priceText = removeAdsPrice ? ` for ${removeAdsPrice}` : '';
+    Alert.alert(
+      'Remove Ads',
+      `Remove all ads and use Snippy offline, forever${priceText}. One-time purchase.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Continue',
+          onPress: async () => {
+            try {
+              const { text, kind } = purchaseOutcomeMessage(await purchaseAdsRemoval());
+              await showSnackbar(text, kind);
+            } catch {
+              await showSnackbar("Couldn't reach Google Play. Please try again.", 'error');
+            }
+          },
         },
-      },
-    ]);
-  }, [purchaseAdsRemoval, showSnackbar]);
+      ],
+    );
+  }, [purchaseAdsRemoval, removeAdsPrice, showSnackbar]);
 
   // Safe top padding — under Android 15 edge-to-edge the window draws behind the
   // status bar, so use the largest reliable inset to keep content clear of it.

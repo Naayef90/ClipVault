@@ -13,7 +13,7 @@ import {
   View,
 } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
-import { useInAppBilling } from '../hooks/useInAppBilling';
+import { purchaseOutcomeMessage, useInAppBilling } from '../hooks/useInAppBilling';
 import { useSnippets } from '../context/SnippetContext';
 import { useSnackbar } from '../hooks/useSnackbar';
 import { SnackbarHost } from '../components/common/SnackbarHost';
@@ -86,7 +86,7 @@ function Divider({ colors }: { colors: { outlineVariant: string } }) {
 export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
-  const { isAdsRemoved, purchaseAdsRemoval } = useInAppBilling();
+  const { isAdsRemoved, removeAdsPrice, purchaseAdsRemoval, restorePurchases } = useInAppBilling();
   const { snippets, deleteSnippet } = useSnippets();
   const { current: snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
   const [loading, setLoading] = useState<string | null>(null);
@@ -140,14 +140,29 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
   const handleRemoveAds = useCallback(async () => {
     setLoading('ads');
     try {
-      await purchaseAdsRemoval();
-      await showSnackbar('Ads removed. Thank you!', 'success');
+      const { text, kind } = purchaseOutcomeMessage(await purchaseAdsRemoval());
+      await showSnackbar(text, kind);
     } catch {
-      await showSnackbar('Purchases not available yet. Coming soon!', 'info');
+      await showSnackbar("Couldn't reach Google Play. Please try again.", 'error');
     } finally {
       setLoading(null);
     }
   }, [purchaseAdsRemoval, showSnackbar]);
+
+  const handleRestore = useCallback(async () => {
+    setLoading('restore');
+    try {
+      const owned = await restorePurchases();
+      await showSnackbar(
+        owned ? 'Purchase restored. Ads are off.' : 'No earlier purchase found on this Google account.',
+        owned ? 'success' : 'info',
+      );
+    } catch {
+      await showSnackbar("Couldn't reach Google Play. Please try again.", 'error');
+    } finally {
+      setLoading(null);
+    }
+  }, [restorePurchases, showSnackbar]);
 
   const handleExport = useCallback(async () => {
     const all = SnippetStorage.getAll();
@@ -230,9 +245,22 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
                 icon="workspace-premium"
                 label="Remove Ads"
                 sublabel="One-time purchase for lifetime ad-free"
+                value={removeAdsPrice ?? undefined}
                 onPress={loading === 'ads' ? undefined : handleRemoveAds}
                 disabled={loading === 'ads'}
               />
+            )}
+            {!isAdsRemoved && (
+              <>
+                <Divider colors={colors} />
+                <SettingsRow
+                  icon="restore"
+                  label="Restore Purchase"
+                  sublabel="Already bought Remove Ads? Get it back here"
+                  onPress={loading === 'restore' ? undefined : handleRestore}
+                  disabled={loading === 'restore'}
+                />
+              </>
             )}
             <Divider colors={colors} />
             <SettingsRow

@@ -25,6 +25,7 @@ class MainApplication : Application(), ReactApplication {
             val packages = PackageList(this).packages.toMutableList()
             packages.add(AndroidToastPackage())
             packages.add(LaunchActivityPackage())
+            packages.add(PlayBillingPackage())
             return packages
           }
 
