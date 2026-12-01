@@ -13,16 +13,19 @@ import {
   View,
 } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
-import { purchaseOutcomeMessage, useInAppBilling } from '../hooks/useInAppBilling';
+import { purchaseErrorMessage, purchaseOutcomeMessage, useInAppBilling } from '../hooks/useInAppBilling';
 import { useSnippets } from '../context/SnippetContext';
 import { useSnackbar } from '../hooks/useSnackbar';
 import { SnackbarHost } from '../components/common/SnackbarHost';
 import { SnippetStorage } from '../storage/SnippetStorage';
 import * as Clipboard from 'expo-clipboard';
+import Constants from 'expo-constants';
 import { Shape, Spacing, StateLayer, Typography, withAlpha } from '../utils/theme';
 import { Icon, type IconName } from '../components/common/Icon';
 import { IconButton } from '../components/common/IconButton';
 import { PrivacyPolicyScreen } from './PrivacyPolicyScreen';
+
+const APP_VERSION = Constants.expoConfig?.version ?? '';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 
@@ -142,8 +145,8 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
     try {
       const { text, kind } = purchaseOutcomeMessage(await purchaseAdsRemoval());
       await showSnackbar(text, kind);
-    } catch {
-      await showSnackbar("Couldn't reach Google Play. Please try again.", 'error');
+    } catch (err) {
+      await showSnackbar(purchaseErrorMessage(err), 'error');
     } finally {
       setLoading(null);
     }
@@ -157,8 +160,8 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
         owned ? 'Purchase restored. Ads are off.' : 'No earlier purchase found on this Google account.',
         owned ? 'success' : 'info',
       );
-    } catch {
-      await showSnackbar("Couldn't reach Google Play. Please try again.", 'error');
+    } catch (err) {
+      await showSnackbar(purchaseErrorMessage(err), 'error');
     } finally {
       setLoading(null);
     }
@@ -312,7 +315,7 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
           <View style={[styles.card, { backgroundColor: colors.surfaceContainerLow }]}>
             <SettingsRow icon="apps" label="App Name" value="Snippy" disabled />
             <Divider colors={colors} />
-            <SettingsRow icon="info-outline" label="Version" value="1.0.0" disabled />
+            <SettingsRow icon="info-outline" label="Version" value={APP_VERSION} disabled />
             <Divider colors={colors} />
             <SettingsRow
               icon="privacy-tip"

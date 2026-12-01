@@ -2,7 +2,7 @@
   "expo": {
     "name": "Snippy",
     "slug": "clipboard-snippet-board",
-    "version": "1.0.0",
+    "version": "2.1.0",
     "sdkVersion": "53.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -12,7 +12,6 @@
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "com.clipboardsnippetboard.app",
-      "versionCode": 1,
       "googleServicesFile": "./google-services.json",
       "permissions": [
         "android.permission.VIBRATE",
@@ -24,9 +23,6 @@
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.READ_CONTACTS"
       ],
-      "minSdkVersion": 24,
-      "targetSdkVersion": 36,
-      "compileSdkVersion": 36,
       "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",

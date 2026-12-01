@@ -18,6 +18,28 @@ export function useInAppBilling() {
   };
 }
 
+/**
+ * User-facing snackbar text for a failed purchase or restore. The native
+ * PlayBilling module rejects with these codes.
+ */
+export function purchaseErrorMessage(error: unknown): string {
+  const code = (error as { code?: string } | null)?.code;
+  switch (code) {
+    case 'E_PRODUCT_UNAVAILABLE':
+      return 'Remove Ads isn\'t available in this copy of Snippy. Install Snippy from Google Play and try again.';
+    case 'E_IN_PROGRESS':
+      return 'A purchase is already in progress.';
+    case 'E_NO_ACTIVITY':
+      return 'Open Snippy and try again.';
+    case 'E_BILLING_UNAVAILABLE':
+      return 'Google Play Billing isn\'t available. Check that the Play Store is installed and signed in.';
+    case 'E_QUERY_FAILED':
+    case 'E_PURCHASE_FAILED':
+    default:
+      return 'Couldn\'t reach Google Play. Check your connection and try again.';
+  }
+}
+
 /** User-facing snackbar text for each purchase result. */
 export function purchaseOutcomeMessage(outcome: PurchaseOutcome): {
   text: string;

@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Snippet, SnippetFormData } from '../types';
 import { useSnippets } from '../context/SnippetContext';
 import { useTheme } from '../context/ThemeContext';
-import { purchaseOutcomeMessage, useInAppBilling } from '../hooks/useInAppBilling';
+import { purchaseErrorMessage, purchaseOutcomeMessage, useInAppBilling } from '../hooks/useInAppBilling';
 import { useClipboardManager } from '../hooks/useClipboardManager';
 import { useSnackbar } from '../hooks/useSnackbar';
 import { SnippetGrid } from '../components/features/SnippetGrid';
@@ -156,8 +156,8 @@ export function HomeScreen() {
             try {
               const { text, kind } = purchaseOutcomeMessage(await purchaseAdsRemoval());
               await showSnackbar(text, kind);
-            } catch {
-              await showSnackbar("Couldn't reach Google Play. Please try again.", 'error');
+            } catch (err) {
+              await showSnackbar(purchaseErrorMessage(err), 'error');
             }
           },
         },
