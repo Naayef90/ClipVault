@@ -24,7 +24,7 @@ interface PrivacyPolicyScreenProps {
 const SECTIONS = [
   {
     title: 'Overview',
-    body: 'Snippy ("the App") is a clipboard snippet manager that lets you save, organise, and quickly copy text on your Android device. We are committed to protecting your privacy. This policy explains what data the App collects, how it is used, and your rights.',
+    body: 'Snippy ("the App") is a clipboard snippet manager that lets you save, organise, and quickly copy text and images on your Android device. We are committed to protecting your privacy. This policy explains what data the App collects, how it is used, and your rights.',
   },
   {
     title: 'Data We Collect',
@@ -51,8 +51,12 @@ const SECTIONS = [
     body: "The App shows banner and full-screen advertisements served by Google AdMob. To deliver ads, measure them, and prevent fraud, AdMob may collect your device's advertising ID, IP address, and app interaction data, as described in Google's privacy policy (policies.google.com/privacy). The App requests non-personalised ads only. You can reset or delete your advertising ID in your device's Google settings.",
   },
   {
+    title: 'Purchases',
+    body: 'You can buy "Remove Ads", a one-time in-app purchase, through Google Play. Payment is processed entirely by Google Play under Google\'s privacy policy; we never see or store your payment details. The App asks Google Play whether your Google account owns this purchase so it can turn ads off and restore the purchase after a reinstall. We receive only the order information Google Play provides to all developers, such as the order ID, date, price, and country.',
+  },
+  {
     title: 'Internet Permission',
-    body: 'The App uses internet access only to load advertisements through Google AdMob. Your snippets are never sent over the internet.',
+    body: 'The App uses internet access to load advertisements through Google AdMob and to check purchases with Google Play. Your snippets are never sent over the internet.',
   },
   {
     title: "Children's Privacy",
@@ -121,7 +125,7 @@ export function PrivacyPolicyScreen({ visible, onClose }: PrivacyPolicyScreenPro
         keyboardShouldPersistTaps="handled"
       >
         <Text style={[Typography.bodySmall, styles.lastUpdated, { color: colors.onSurfaceVariant }]}>
-          Last updated: November 2026
+          Last updated: December 2026
         </Text>
 
         {SECTIONS.map((section) => (
