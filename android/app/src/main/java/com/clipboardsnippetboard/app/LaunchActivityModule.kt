@@ -21,12 +21,32 @@ class LaunchActivityModule(
             putExtra("title",    data.getString("title")    ?: "")
             putExtra("content",  data.getString("content")  ?: "")
             putExtra("imageUri", data.getString("imageUri") ?: "")
+            // Translated UI text and direction come from JS, so the popup
+            // follows the in-app language choice rather than the phone's.
+            if (data.hasKey("strings")) {
+                val strings = data.getMap("strings")
+                val bundle = android.os.Bundle()
+                strings?.toHashMap()?.forEach { (k, v) -> bundle.putString(k, v?.toString()) }
+                putExtra("strings", bundle)
+            }
+            if (data.hasKey("rtl")) putExtra("rtl", data.getBoolean("rtl"))
         }
         reactContext.startActivity(intent)
     }
 
+    /** Restarts the app process, used after a language change flips RTL/LTR. */
+    @ReactMethod
+    fun restartApp() {
+        val launch = reactContext.packageManager
+            .getLaunchIntentForPackage(reactContext.packageName) ?: return
+        val restart = Intent.makeRestartActivityTask(launch.component)
+        reactContext.startActivity(restart)
+        Runtime.getRuntime().exit(0)
+    }
+
     @ReactMethod
     fun shareSnippet(data: ReadableMap) {
+        val chooserTitle = if (data.hasKey("chooserTitle")) data.getString("chooserTitle") ?: "Share via" else "Share via"
         val content  = data.getString("content")  ?: ""
         val imageUri = data.getString("imageUri") ?: ""
         try {
@@ -45,7 +65,7 @@ class LaunchActivityModule(
                 if (content.isNotBlank()) putExtra(Intent.EXTRA_TEXT, content)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-            val chooser = Intent.createChooser(intent, "Share via").apply {
+            val chooser = Intent.createChooser(intent, chooserTitle).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             reactContext.startActivity(chooser)

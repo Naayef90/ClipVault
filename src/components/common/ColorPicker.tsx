@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import React from 'react';
 import {
   Pressable,
@@ -33,7 +34,7 @@ export function ColorPicker({ selected, onSelect }: ColorPickerProps) {
             style={styles.swatch}
             accessibilityRole="radio"
             accessibilityState={{ checked: isSelected }}
-            accessibilityLabel={`Accent color ${color}`}
+            accessibilityLabel={i18n.t('form.accentColorA11y', { color })}
           >
             <View
               style={[

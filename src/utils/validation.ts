@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import type { Snippet, SnippetFormData } from '../types';
 import {
   MAX_CONTENT_LENGTH,
@@ -16,9 +17,9 @@ export function validateSnippetForm(data: SnippetFormData): ValidationResult {
 
   const title = data.title.trim();
   if (!title) {
-    errors.title = 'Title is required.';
+    errors.title = i18n.t('validation.titleRequired');
   } else if (title.length > MAX_TITLE_LENGTH) {
-    errors.title = `Title must be ${MAX_TITLE_LENGTH} characters or fewer.`;
+    errors.title = i18n.t('validation.titleTooLong', { max: MAX_TITLE_LENGTH });
   }
 
   const type = data.type ?? 'text';
@@ -26,25 +27,25 @@ export function validateSnippetForm(data: SnippetFormData): ValidationResult {
   if (type === 'text' || type === 'both') {
     const content = data.content.trim();
     if (!content) {
-      errors.content = 'Content is required.';
+      errors.content = i18n.t('validation.contentRequired');
     } else if (content.length > MAX_CONTENT_LENGTH) {
-      errors.content = `Content must be ${MAX_CONTENT_LENGTH} characters or fewer.`;
+      errors.content = i18n.t('validation.contentTooLong', { max: MAX_CONTENT_LENGTH });
     }
   }
 
   if (type === 'image' || type === 'both') {
     if (!data.imageUri?.trim()) {
-      errors.imageUri = 'Please select an image.';
+      errors.imageUri = i18n.t('validation.imageRequired');
     }
   }
 
   if (!SNIPPET_ACCENT_COLORS.includes(data.color as typeof SNIPPET_ACCENT_COLORS[number])) {
-    errors.color = 'Please select a valid color.';
+    errors.color = i18n.t('validation.colorInvalid');
   }
 
   const category = data.category.trim();
   if (category.length > MAX_CATEGORY_LENGTH) {
-    errors.category = `Category must be ${MAX_CATEGORY_LENGTH} characters or fewer.`;
+    errors.category = i18n.t('validation.categoryTooLong', { max: MAX_CATEGORY_LENGTH });
   }
 
   return { valid: Object.keys(errors).length === 0, errors };

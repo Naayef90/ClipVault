@@ -6,6 +6,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import type { Snippet } from '../../types';
 import { useTheme } from '../../context/ThemeContext';
 import { Shape, Spacing, StateLayer, Typography, withAlpha } from '../../utils/theme';
@@ -68,6 +69,7 @@ export const SnippetCard = React.memo(function SnippetCard({
   onPin,
 }: SnippetCardProps) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
 
   const handlePress  = useCallback(() => onExpand(expanded ? null : snippet.id), [expanded, onExpand, snippet.id]);
   const handleCopy   = useCallback(() => onCopy(snippet),   [onCopy,   snippet]);
@@ -116,7 +118,7 @@ export const SnippetCard = React.memo(function SnippetCard({
             style={[Typography.bodyMedium, { color: colors.onSurfaceVariant }]}
             numberOfLines={1}
           >
-            {snippet.type === 'image' ? 'Image' : snippet.content}
+            {snippet.type === 'image' ? t('card.image') : snippet.content}
           </Text>
         </View>
 
@@ -132,7 +134,7 @@ export const SnippetCard = React.memo(function SnippetCard({
           icon="content-copy"
           variant="tonal"
           onPress={handleCopy}
-          accessibilityLabel={`Copy ${snippet.title}`}
+          accessibilityLabel={t('card.copyA11y', { title: snippet.title })}
         />
         <Icon
           name={expanded ? 'expand-less' : 'expand-more'}
@@ -163,12 +165,12 @@ export const SnippetCard = React.memo(function SnippetCard({
           <View style={styles.actionBar}>
             <CardAction
               icon="push-pin"
-              label={snippet.pinned ? 'Unpin' : 'Pin'}
+              label={snippet.pinned ? t('card.unpin') : t('card.pin')}
               color={colors.primary}
               onPress={handlePin}
             />
-            <CardAction icon="edit" label="Edit" color={colors.primary} onPress={handleEdit} />
-            <CardAction icon="delete-outline" label="Delete" color={colors.error} onPress={handleDelete} />
+            <CardAction icon="edit" label={t('card.edit')} color={colors.primary} onPress={handleEdit} />
+            <CardAction icon="delete-outline" label={t('card.delete')} color={colors.error} onPress={handleDelete} />
           </View>
         </>
       )}

@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
+import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Snippet, SnippetFormData } from '../types';
 import { useSnippets } from '../context/SnippetContext';
@@ -31,6 +32,7 @@ import { LaunchActivity } from '../utils/nativeModules';
 
 export function HomeScreen() {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { snippets, isLoading, addSnippet, updateSnippet, deleteSnippet, togglePin } = useSnippets();
   const { isAdsRemoved, removeAdsPrice, purchaseAdsRemoval } = useInAppBilling();
@@ -58,11 +60,11 @@ export function HomeScreen() {
     try {
       const b64 = await readImageAsBase64(snippet.imageUri);
       await Clipboard.setImageAsync(b64);
-      await showSnackbar(`"${snippet.title}" image copied`, 'success');
+      await showSnackbar(t('home.imageCopied', { title: snippet.title }), 'success');
     } catch {
-      await showSnackbar('Failed to copy image.', 'error');
+      await showSnackbar(t('home.imageCopyFailed'), 'error');
     }
-  }, [showSnackbar]);
+  }, [showSnackbar, t]);
 
   const handleCopy = useCallback(async (snippet: Snippet) => {
     const type = snippet.type ?? 'text';
@@ -79,19 +81,19 @@ export function HomeScreen() {
 
     const result = await copyToClipboard(snippet.content);
     await showSnackbar(
-      result.success ? `"${snippet.title}" copied` : result.error ?? 'Copy failed.',
+      result.success ? t('home.copied', { title: snippet.title }) : result.error ?? t('home.copyFailed'),
       result.success ? 'success' : 'error',
     );
-  }, [copyToClipboard, copyImageByUri, showSnackbar]);
+  }, [copyToClipboard, copyImageByUri, showSnackbar, t]);
 
   const handleCopyText = useCallback(async () => {
     if (!copyTarget) return;
     const result = await copyToClipboard(copyTarget.content);
     await showSnackbar(
-      result.success ? `"${copyTarget.title}" text copied` : result.error ?? 'Copy failed.',
+      result.success ? t('home.textCopied', { title: copyTarget.title }) : result.error ?? t('home.copyFailed'),
       result.success ? 'success' : 'error',
     );
-  }, [copyTarget, copyToClipboard, showSnackbar]);
+  }, [copyTarget, copyToClipboard, showSnackbar, t]);
 
   const handleCopyImage = useCallback(async () => {
     if (!copyTarget) return;
@@ -103,25 +105,26 @@ export function HomeScreen() {
     LaunchActivity.shareSnippet({
       content:  copyTarget.content,
       imageUri: copyTarget.imageUri ?? '',
+      chooserTitle: t('nativeCopyChoice.shareVia'),
     });
-  }, [copyTarget]);
+  }, [copyTarget, t]);
 
   const handlePin = useCallback((snippet: Snippet) => {
     togglePin(snippet.id);
   }, [togglePin]);
 
   const handleDelete = useCallback((snippet: Snippet) => {
-    Alert.alert('Delete Snippet', `Delete "${snippet.title}"? This cannot be undone.`, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('home.deleteTitle'), t('home.deleteMessage', { title: snippet.title }), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'Delete', style: 'destructive',
+        text: t('common.delete'), style: 'destructive',
         onPress: async () => {
           deleteSnippet(snippet.id);
-          await showSnackbar('Snippet deleted.', 'info');
+          await showSnackbar(t('home.deleted'), 'info');
         },
       },
     ]);
-  }, [deleteSnippet, showSnackbar]);
+  }, [deleteSnippet, showSnackbar, t]);
 
   const handleEdit = useCallback((snippet: Snippet) => {
     editTargetRef.current = snippet;
@@ -135,23 +138,24 @@ export function HomeScreen() {
     if (target) {
       editTargetRef.current = null;
       updateSnippet(target.id, form);
-      await showSnackbar('Snippet updated.', 'success');
+      await showSnackbar(t('home.updated'), 'success');
     } else {
       await addSnippet(form);
-      await showSnackbar('Snippet created.', 'success');
+      await showSnackbar(t('home.created'), 'success');
     }
     AdScheduler.getInstance().onWriteCommit();
-  }, [addSnippet, updateSnippet, showSnackbar]);
+  }, [addSnippet, updateSnippet, showSnackbar, t]);
 
   const handleRemoveAds = useCallback(() => {
-    const priceText = removeAdsPrice ? ` for ${removeAdsPrice}` : '';
     Alert.alert(
-      'Remove Ads',
-      `Remove all ads and use Snippy offline, forever${priceText}. One-time purchase.`,
+      t('home.removeAdsTitle'),
+      removeAdsPrice
+        ? t('home.removeAdsMessageWithPrice', { price: removeAdsPrice })
+        : t('home.removeAdsMessage'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Continue',
+          text: t('common.continue'),
           onPress: async () => {
             try {
               const { text, kind } = purchaseOutcomeMessage(await purchaseAdsRemoval());
@@ -163,7 +167,7 @@ export function HomeScreen() {
         },
       ],
     );
-  }, [purchaseAdsRemoval, removeAdsPrice, showSnackbar]);
+  }, [purchaseAdsRemoval, removeAdsPrice, showSnackbar, t]);
 
   // Safe top padding — under Android 15 edge-to-edge the window draws behind the
   // status bar, so use the largest reliable inset to keep content clear of it.
@@ -187,20 +191,20 @@ export function HomeScreen() {
         <View style={styles.appBarTitles}>
           <Text style={[Typography.titleLarge, { color: colors.onSurface }]}>Snippy</Text>
           <Text style={[Typography.labelMedium, { color: colors.onSurfaceVariant }]}>
-            {snippets.length} snippet{snippets.length !== 1 ? 's' : ''}
+            {t('home.snippetCount', { count: snippets.length })}
           </Text>
         </View>
         {!isAdsRemoved && (
           <IconButton
             icon="workspace-premium"
             onPress={handleRemoveAds}
-            accessibilityLabel="Remove ads"
+            accessibilityLabel={t('home.removeAdsA11y')}
           />
         )}
         <IconButton
           icon="settings"
           onPress={() => setSettingsVisible(true)}
-          accessibilityLabel="Settings"
+          accessibilityLabel={t('common.settings')}
         />
       </View>
 
@@ -209,7 +213,7 @@ export function HomeScreen() {
         <Icon name="search" color={colors.onSurfaceVariant} />
         <TextInput
           style={[styles.searchInput, Typography.bodyLarge, { color: colors.onSurface }]}
-          placeholder="Search snippets"
+          placeholder={t('home.searchPlaceholder')}
           placeholderTextColor={colors.onSurfaceVariant}
           value={search}
           onChangeText={setSearch}
@@ -221,7 +225,7 @@ export function HomeScreen() {
           <IconButton
             icon="close"
             onPress={() => setSearch('')}
-            accessibilityLabel="Clear search"
+            accessibilityLabel={t('home.clearSearch')}
             style={styles.searchClear}
           />
         )}
@@ -250,7 +254,7 @@ export function HomeScreen() {
         onPress={() => { editTargetRef.current = null; setEditTarget(null); setFormVisible(true); }}
         android_ripple={{ color: `${colors.onPrimaryContainer}1A` }}
         style={[styles.fab, { backgroundColor: colors.primaryContainer, bottom: fabBottom }]}
-        accessibilityLabel="Add new snippet"
+        accessibilityLabel={t('home.addSnippet')}
         accessibilityRole="button"
       >
         <Icon name="add" color={colors.onPrimaryContainer} />

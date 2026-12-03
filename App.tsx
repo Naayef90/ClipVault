@@ -7,6 +7,9 @@ import { StatusBar } from 'expo-status-bar';
 import mobileAds from 'react-native-google-mobile-ads';
 import * as Network from 'expo-network';
 
+import i18n, { shouldRestartForDirection } from './src/i18n';
+import { useTranslation } from 'react-i18next';
+import { LaunchActivity } from './src/utils/nativeModules';
 import { initializeMMKV } from './src/storage/mmkvInstance';
 import { BillingStorage } from './src/storage/BillingStorage';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
@@ -29,6 +32,13 @@ export default function App() {
       await mobileAds().setRequestConfiguration({
         testDeviceIdentifiers: ['5ba37d84a53441d75062e74d6f692218'],
       });
+      // Arabic needs a right-to-left layout, which React Native only applies
+      // at startup. If the direction is wrong, restart once.
+      if (shouldRestartForDirection()) {
+        LaunchActivity.restartApp();
+        return;
+      }
+
       await initializeMMKV();
 
       const adsRemoved = BillingStorage.getIsAdsRemoved();
@@ -43,7 +53,7 @@ export default function App() {
       setBootState('ready');
     } catch (err) {
       setBootError(
-        err instanceof Error ? err.message : 'Failed to initialize storage.',
+        err instanceof Error ? err.message : i18n.t('boot.failedDefault'),
       );
       setBootState('error');
     } finally {
@@ -100,9 +110,10 @@ export default function App() {
 
 function BootError({ message }: { message: string | null }) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   return (
     <View style={[styles.errorRoot, { backgroundColor: colors.surface }]}>
-      <Text style={[Typography.headlineSmall, { color: colors.error }]}>Initialization failed</Text>
+      <Text style={[Typography.headlineSmall, { color: colors.error }]}>{t('boot.failedTitle')}</Text>
       <Text style={[Typography.bodyMedium, styles.errorBody, { color: colors.onSurfaceVariant }]}>
         {message}
       </Text>

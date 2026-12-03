@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import { useBilling } from '../context/BillingContext';
 import type { PurchaseOutcome } from '../services/PlayBilling';
 
@@ -26,17 +27,17 @@ export function purchaseErrorMessage(error: unknown): string {
   const code = (error as { code?: string } | null)?.code;
   switch (code) {
     case 'E_PRODUCT_UNAVAILABLE':
-      return 'Remove Ads isn\'t available in this copy of Snippy. Install Snippy from Google Play and try again.';
+      return i18n.t('billing.errProductUnavailable');
     case 'E_IN_PROGRESS':
-      return 'A purchase is already in progress.';
+      return i18n.t('billing.errInProgress');
     case 'E_NO_ACTIVITY':
-      return 'Open Snippy and try again.';
+      return i18n.t('billing.errNoActivity');
     case 'E_BILLING_UNAVAILABLE':
-      return 'Google Play Billing isn\'t available. Check that the Play Store is installed and signed in.';
+      return i18n.t('billing.errBillingUnavailable');
     case 'E_QUERY_FAILED':
     case 'E_PURCHASE_FAILED':
     default:
-      return 'Couldn\'t reach Google Play. Check your connection and try again.';
+      return i18n.t('billing.errGeneric');
   }
 }
 
@@ -47,16 +48,13 @@ export function purchaseOutcomeMessage(outcome: PurchaseOutcome): {
 } {
   switch (outcome) {
     case 'purchased':
-      return { text: 'Ads removed. Thank you!', kind: 'success' };
+      return { text: i18n.t('billing.purchased'), kind: 'success' };
     case 'already_owned':
-      return { text: 'You already own Remove Ads. Ads are now off.', kind: 'success' };
+      return { text: i18n.t('billing.alreadyOwned'), kind: 'success' };
     case 'pending':
-      return {
-        text: 'Payment pending. Ads will be removed once Google Play confirms it.',
-        kind: 'info',
-      };
+      return { text: i18n.t('billing.pending'), kind: 'info' };
     case 'cancelled':
     default:
-      return { text: 'Purchase cancelled.', kind: 'info' };
+      return { text: i18n.t('billing.cancelled'), kind: 'info' };
   }
 }

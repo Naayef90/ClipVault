@@ -13,6 +13,8 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Trans, useTranslation } from 'react-i18next';
+import { categoryLabel } from '../../i18n';
 import type { Snippet, SnippetFormData, SnippetType } from '../../types';
 import {
   MAX_CATEGORY_LENGTH,
@@ -42,10 +44,10 @@ interface SnippetFormModalProps {
   onCancel: () => void;
 }
 
-const TYPE_OPTIONS: { label: string; value: SnippetType; icon: IconName }[] = [
-  { label: 'Text',  value: 'text',  icon: 'notes' },
-  { label: 'Image', value: 'image', icon: 'image' },
-  { label: 'Both',  value: 'both',  icon: 'collections' },
+const TYPE_OPTIONS: { labelKey: string; value: SnippetType; icon: IconName }[] = [
+  { labelKey: 'form.typeText',  value: 'text',  icon: 'notes' },
+  { labelKey: 'form.typeImage', value: 'image', icon: 'image' },
+  { labelKey: 'form.typeBoth',  value: 'both',  icon: 'collections' },
 ];
 
 const EMPTY_FORM: SnippetFormData = {
@@ -64,6 +66,7 @@ export function SnippetFormModal({
   onCancel,
 }: SnippetFormModalProps) {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [form, setForm] = useState<SnippetFormData>(EMPTY_FORM);
   const [errors, setErrors] = useState<ValidationResult['errors']>({});
@@ -112,9 +115,9 @@ export function SnippetFormModal({
   );
 
   const handlePickImage = useCallback(() => {
-    Alert.alert('Choose Image Source', undefined, [
+    Alert.alert(t('form.imageSource'), undefined, [
       {
-        text: 'Camera',
+        text: t('form.camera'),
         onPress: async () => {
           const uri = await pickImageFromCamera();
           if (uri) {
@@ -124,7 +127,7 @@ export function SnippetFormModal({
         },
       },
       {
-        text: 'Gallery',
+        text: t('form.gallery'),
         onPress: async () => {
           const uri = await pickImageFromGallery();
           if (uri) {
@@ -133,9 +136,9 @@ export function SnippetFormModal({
           }
         },
       },
-      { text: 'Cancel', style: 'cancel' },
+      { text: t('common.cancel'), style: 'cancel' },
     ]);
-  }, [setField]);
+  }, [setField, t]);
 
   const isEditing = editTarget !== null;
   const showContent = form.type === 'text' || form.type === 'both';
@@ -156,11 +159,11 @@ export function SnippetFormModal({
         <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
         {/* Full-screen dialog top app bar */}
         <View style={[styles.header, { paddingTop: Math.max(insets.top, 32) + 4 }]}>
-          <IconButton icon="close" onPress={onCancel} accessibilityLabel="Cancel" color={colors.onSurface} />
+          <IconButton icon="close" onPress={onCancel} accessibilityLabel={t('common.cancel')} color={colors.onSurface} />
           <Text style={[Typography.titleLarge, styles.headerTitle, { color: colors.onSurface }]}>
-            {isEditing ? 'Edit snippet' : 'New snippet'}
+            {isEditing ? t('form.editTitle') : t('form.newTitle')}
           </Text>
-          <RippleButton label={isEditing ? 'Save' : 'Create'} onPress={handleSubmit} />
+          <RippleButton label={isEditing ? t('form.save') : t('form.create')} onPress={handleSubmit} />
         </View>
 
         <ScrollView
@@ -172,7 +175,7 @@ export function SnippetFormModal({
           {/* Type selector */}
           <View style={styles.section}>
             <Text style={[Typography.titleSmall, { color: colors.onSurfaceVariant }]}>
-              Type
+              {t('form.type')}
             </Text>
             <View style={[styles.segmented, { borderColor: colors.outline }]}>
               {TYPE_OPTIONS.map((opt, i) => {
@@ -201,7 +204,7 @@ export function SnippetFormModal({
                         { color: active ? colors.onSecondaryContainer : colors.onSurface },
                       ]}
                     >
-                      {opt.label}
+                      {t(opt.labelKey)}
                     </Text>
                   </Pressable>
                 );
@@ -212,10 +215,7 @@ export function SnippetFormModal({
               <View style={[styles.infoNote, { backgroundColor: colors.tertiaryContainer }]}>
                 <Icon name="info-outline" size={20} color={colors.onTertiaryContainer} />
                 <Text style={[Typography.bodySmall, styles.infoNoteText, { color: colors.onTertiaryContainer }]}>
-                  Android's clipboard can only hold one type of data at a time, so
-                  text and image can't be copied together. When you tap Copy, you'll
-                  get a <Text style={styles.infoNoteEmphasis}>Share</Text> option that
-                  sends both the text and image together.
+                  <Trans i18nKey="form.bothNote" components={{ b: <Text style={styles.infoNoteEmphasis} /> }} />
                 </Text>
               </View>
             )}
@@ -223,12 +223,12 @@ export function SnippetFormModal({
 
           {/* Title */}
           <AppTextInput
-            label="Title"
+            label={t('form.title')}
             value={form.title}
             onChangeText={(v) => setField('title', v)}
             maxLength={MAX_TITLE_LENGTH}
             error={errors.title}
-            placeholder="e.g. My Email Signature"
+            placeholder={t('form.titlePlaceholder')}
             returnKeyType="next"
             onSubmitEditing={() => contentRef.current?.focus()}
             autoFocus={!isEditing}
@@ -238,12 +238,12 @@ export function SnippetFormModal({
           {showContent && (
             <AppTextInput
               ref={contentRef}
-              label="Content"
+              label={t('form.content')}
               value={form.content}
               onChangeText={(v) => setField('content', v)}
               maxLength={MAX_CONTENT_LENGTH}
               error={errors.content}
-              placeholder="Paste or type the text you want to copy repeatedly..."
+              placeholder={t('form.contentPlaceholder')}
               multiline
               numberOfLines={6}
               style={styles.contentInput}
@@ -255,9 +255,9 @@ export function SnippetFormModal({
           {showImage && (
             <View style={styles.section}>
               <Text style={[Typography.titleSmall, { color: colors.onSurfaceVariant }]}>
-                Image
+                {t('form.image')}
               </Text>
-              <RippleButton label="Choose image" icon="add-photo-alternate" variant="tonal" onPress={handlePickImage} />
+              <RippleButton label={t('form.chooseImage')} icon="add-photo-alternate" variant="tonal" onPress={handlePickImage} />
               {errors.imageUri && (
                 <Text style={[Typography.bodySmall, { color: colors.error }]}>
                   {errors.imageUri}
@@ -274,7 +274,7 @@ export function SnippetFormModal({
                     onPress={() => setField('imageUri', undefined)}
                     style={[styles.imageRemoveBtn, { backgroundColor: colors.inverseSurface }]}
                     hitSlop={8}
-                    accessibilityLabel="Remove image"
+                    accessibilityLabel={t('form.removeImage')}
                   >
                     <Icon name="close" size={16} color={colors.inverseOnSurface} />
                   </Pressable>
@@ -286,7 +286,7 @@ export function SnippetFormModal({
           {/* Color */}
           <View style={styles.section}>
             <Text style={[Typography.titleSmall, { color: colors.onSurfaceVariant }]}>
-              Accent color
+              {t('form.accentColor')}
             </Text>
             <ColorPicker
               selected={form.color}
@@ -302,7 +302,7 @@ export function SnippetFormModal({
           {/* Category */}
           <View style={styles.section}>
             <Text style={[Typography.titleSmall, { color: colors.onSurfaceVariant }]}>
-              Category
+              {t('form.category')}
             </Text>
             <ScrollView
               horizontal
@@ -332,7 +332,7 @@ export function SnippetFormModal({
                         { color: active ? colors.onSecondaryContainer : colors.onSurfaceVariant },
                       ]}
                     >
-                      {cat}
+                      {categoryLabel(cat)}
                     </Text>
                   </Pressable>
                 );
@@ -341,12 +341,12 @@ export function SnippetFormModal({
 
             {/* Custom category input */}
             <AppTextInput
-              label="Custom category (optional)"
-              value={form.category}
+              label={t('form.customCategory')}
+              value={categoryLabel(form.category)}
               onChangeText={(v) => setField('category', v)}
               maxLength={MAX_CATEGORY_LENGTH}
               error={errors.category}
-              placeholder="Or type a custom category"
+              placeholder={t('form.customCategoryPlaceholder')}
             />
           </View>
 
@@ -354,21 +354,21 @@ export function SnippetFormModal({
           {form.title.trim().length > 0 && (
             <View style={styles.section}>
               <Text style={[Typography.titleSmall, { color: colors.onSurfaceVariant }]}>
-                Preview
+                {t('form.preview')}
               </Text>
               <View
                 style={[styles.preview, { backgroundColor: colors.surfaceContainerLow }]}
               >
                 <View style={[styles.previewDot, { backgroundColor: form.color }]} />
                 <Text style={[Typography.titleMedium, { color: colors.onSurface }]}>
-                  {form.title || 'Untitled'}
+                  {form.title || t('form.untitled')}
                 </Text>
                 {showContent && (
                   <Text
                     style={[Typography.bodyMedium, { color: colors.onSurfaceVariant }]}
                     numberOfLines={3}
                   >
-                    {form.content || '(empty)'}
+                    {form.content || t('form.empty')}
                   </Text>
                 )}
                 {showImage && form.imageUri && (
@@ -380,7 +380,7 @@ export function SnippetFormModal({
                 )}
                 {showImage && !form.imageUri && (
                   <Text style={[Typography.bodyMedium, { color: colors.onSurfaceVariant }]}>
-                    No image selected
+                    {t('form.noImage')}
                   </Text>
                 )}
               </View>

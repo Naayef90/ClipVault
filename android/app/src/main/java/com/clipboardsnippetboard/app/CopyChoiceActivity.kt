@@ -36,6 +36,12 @@ class CopyChoiceActivity : AppCompatActivity() {
     private val colIconHi    = Color.parseColor("#33F97316")
     private val colRowHi     = Color.parseColor("#14F97316")
 
+    private var strings: Bundle? = null
+
+    /** Translated text passed from JS; falls back to English. */
+    private fun str(key: String, fallback: String): String =
+        strings?.getString(key)?.takeIf { it.isNotBlank() } ?: fallback
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window?.setLayout(
@@ -46,7 +52,11 @@ class CopyChoiceActivity : AppCompatActivity() {
         val title    = intent.getStringExtra("title")    ?: ""
         val content  = intent.getStringExtra("content")  ?: ""
         val imageUri = intent.getStringExtra("imageUri") ?: ""
-        setContentView(buildRoot(title, content, imageUri))
+        strings = intent.getBundleExtra("strings")
+        val root = buildRoot(title, content, imageUri)
+        root.layoutDirection =
+            if (intent.getBooleanExtra("rtl", false)) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+        setContentView(root)
     }
 
     // ── Layout helpers ──────────────────────────────────────────────────────
@@ -108,7 +118,7 @@ class CopyChoiceActivity : AppCompatActivity() {
 
         // Title
         sheet.addView(TextView(this).apply {
-            text = title.ifBlank { "Copy as…" }
+            text = title.ifBlank { str("fallbackTitle", "Copy as…") }
             setTextColor(colTextDark)
             setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(16f))
             typeface = Typeface.DEFAULT_BOLD
@@ -122,7 +132,7 @@ class CopyChoiceActivity : AppCompatActivity() {
 
         // Subtitle
         sheet.addView(TextView(this).apply {
-            text = "Choose what to copy to clipboard"
+            text = str("subtitle", "Choose what to copy to clipboard")
             setTextColor(colSubtitle)
             setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(12f))
             layoutParams = LinearLayout.LayoutParams(
@@ -142,15 +152,15 @@ class CopyChoiceActivity : AppCompatActivity() {
             ).apply { setMargins(dp(14f), 0, dp(14f), dp(14f)) }
         }
 
-        options.addView(buildOption("📝", "Copy Text", "Copy the text content only", false) {
-            copyText(content); toast("Text copied!"); finish()
+        options.addView(buildOption("📝", str("copyText", "Copy Text"), str("copyTextDesc", "Copy the text content only"), false) {
+            copyText(content); toast(str("textCopied", "Text copied!")); finish()
         })
         options.addView(buildDivider())
-        options.addView(buildOption("🖼️", "Copy Image", "Copy the image only", false) {
+        options.addView(buildOption("🖼️", str("copyImage", "Copy Image"), str("copyImageDesc", "Copy the image only"), false) {
             copyImage(imageUri); finish()
         })
         options.addView(buildDivider())
-        options.addView(buildOption("🔗", "Share…", "Text + Image via share sheet", true) {
+        options.addView(buildOption("🔗", str("share", "Share…"), str("shareDesc", "Text + Image via share sheet"), true) {
             shareSnippet(content, imageUri); finish()
         })
 
@@ -158,7 +168,7 @@ class CopyChoiceActivity : AppCompatActivity() {
 
         // Cancel
         sheet.addView(TextView(this).apply {
-            text = "Cancel"
+            text = str("cancel", "Cancel")
             setTextColor(colOrangeDk)
             setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(15f))
             typeface = Typeface.DEFAULT_BOLD
@@ -203,7 +213,7 @@ class CopyChoiceActivity : AppCompatActivity() {
         val iconWrap = FrameLayout(this).apply {
             background = roundRect(if (highlighted) colIconHi else colIconDim, 10f)
             layoutParams = LinearLayout.LayoutParams(dp(40f), dp(40f)).apply {
-                rightMargin = dp(12f)
+                marginEnd = dp(12f)
             }
         }
         iconWrap.addView(TextView(this).apply {
@@ -237,13 +247,13 @@ class CopyChoiceActivity : AppCompatActivity() {
 
         // Chevron
         row.addView(TextView(this).apply {
-            text = "›"
+            text = if (window.decorView.layoutDirection == View.LAYOUT_DIRECTION_RTL || intent.getBooleanExtra("rtl", false)) "‹" else "›"
             setTextColor(if (highlighted) colOrange else colChevron)
             setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(22f))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { leftMargin = dp(8f) }
+            ).apply { marginStart = dp(8f) }
         })
 
         return row
@@ -253,7 +263,7 @@ class CopyChoiceActivity : AppCompatActivity() {
         setBackgroundColor(colBorder)
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 1
-        ).apply { leftMargin = dp(66f) }
+        ).apply { marginStart = dp(66f) }
     }
 
     // ── Actions ─────────────────────────────────────────────────────────────
@@ -265,16 +275,16 @@ class CopyChoiceActivity : AppCompatActivity() {
     }
 
     private fun copyImage(rawUri: String) {
-        if (rawUri.isBlank()) { toast("No image"); return }
+        if (rawUri.isBlank()) { toast(str("noImage", "No image")); return }
         try {
             val file = File(rawUri.removePrefix("file://"))
-            if (!file.exists()) { toast("Image not found"); return }
+            if (!file.exists()) { toast(str("imageNotFound", "Image not found")); return }
             val uri: Uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             cm.setPrimaryClip(ClipData.newUri(contentResolver, "snippet_image", uri))
-            toast("Image copied!")
+            toast(str("imageCopied", "Image copied!"))
         } catch (_: Exception) {
-            toast("Could not copy image")
+            toast(str("imageCopyFailed", "Could not copy image"))
         }
     }
 
@@ -292,9 +302,9 @@ class CopyChoiceActivity : AppCompatActivity() {
                 }
                 if (content.isNotBlank()) putExtra(Intent.EXTRA_TEXT, content)
             }
-            startActivity(Intent.createChooser(intent, "Share via"))
+            startActivity(Intent.createChooser(intent, str("shareVia", "Share via")))
         } catch (_: Exception) {
-            toast("Could not open share sheet")
+            toast(str("shareFailed", "Could not open share sheet"))
         }
     }
 

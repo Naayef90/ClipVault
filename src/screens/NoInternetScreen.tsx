@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
 import { Spacing, Typography } from '../utils/theme';
 import { Icon } from '../components/common/Icon';
@@ -11,17 +12,17 @@ interface NoInternetScreenProps {
 
 export function NoInternetScreen({ onRetry }: NoInternetScreenProps) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   return (
     <View style={[styles.root, { backgroundColor: colors.surface }]}>
       <Icon name="wifi-off" size={56} color={colors.onSurfaceVariant} />
       <Text style={[Typography.headlineSmall, styles.center, { color: colors.onSurface }]}>
-        No internet connection
+        {t('noInternet.title')}
       </Text>
       <Text style={[Typography.bodyMedium, styles.center, { color: colors.onSurfaceVariant }]}>
-        Snippy requires an internet connection to run.{'\n'}
-        Please connect to Wi-Fi or mobile data and try again.
+        {t('noInternet.body')}
       </Text>
-      <RippleButton label="Try again" icon="refresh" onPress={onRetry} style={styles.button} />
+      <RippleButton label={t('noInternet.retry')} icon="refresh" onPress={onRetry} style={styles.button} />
     </View>
   );
 }

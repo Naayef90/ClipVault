@@ -12,7 +12,17 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
+import {
+  LANGUAGE_NAMES,
+  getLanguagePref,
+  setLanguagePref,
+  type LanguagePref,
+} from '../i18n';
+import { LaunchActivity } from '../utils/nativeModules';
+import { syncWidgetData } from '../services/WidgetBridge';
+import { OptionPickerDialog } from '../components/common/OptionPickerDialog';
 import { purchaseErrorMessage, purchaseOutcomeMessage, useInAppBilling } from '../hooks/useInAppBilling';
 import { useSnippets } from '../context/SnippetContext';
 import { useSnackbar } from '../hooks/useSnackbar';
@@ -88,12 +98,15 @@ function Divider({ colors }: { colors: { outlineVariant: string } }) {
 
 export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { isAdsRemoved, removeAdsPrice, purchaseAdsRemoval, restorePurchases } = useInAppBilling();
   const { snippets, deleteSnippet } = useSnippets();
   const { current: snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
   const [loading, setLoading] = useState<string | null>(null);
   const [privacyVisible, setPrivacyVisible] = useState(false);
+  const [languagePickerVisible, setLanguagePickerVisible] = useState(false);
+  const [languagePref, setLanguagePrefState] = useState<LanguagePref>(getLanguagePref);
 
   useEffect(() => {
     if (!visible) return;
@@ -157,7 +170,7 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
     try {
       const owned = await restorePurchases();
       await showSnackbar(
-        owned ? 'Purchase restored. Ads are off.' : 'No earlier purchase found on this Google account.',
+        owned ? t('billing.restored') : t('billing.noPurchaseFound'),
         owned ? 'success' : 'info',
       );
     } catch (err) {
@@ -165,36 +178,59 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
     } finally {
       setLoading(null);
     }
-  }, [restorePurchases, showSnackbar]);
+  }, [restorePurchases, showSnackbar, t]);
 
   const handleExport = useCallback(async () => {
     const all = SnippetStorage.getAll();
     const json = JSON.stringify(all, null, 2);
     await Clipboard.setStringAsync(json);
-    await showSnackbar(`${all.length} snippets copied as JSON`, 'success');
-  }, [showSnackbar]);
+    await showSnackbar(t('settings.exported', { count: all.length }), 'success');
+  }, [showSnackbar, t]);
 
   const handleClearAll = useCallback(() => {
     if (snippets.length === 0) {
-      void showSnackbar('No snippets to delete.', 'info');
+      void showSnackbar(t('settings.noSnippetsToDelete'), 'info');
       return;
     }
     Alert.alert(
-      'Clear All Snippets',
-      `This will permanently delete all ${snippets.length} snippets. This cannot be undone.`,
+      t('settings.clearAllTitle'),
+      t('settings.clearAllMessage', { count: snippets.length }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete All',
+          text: t('settings.deleteAll'),
           style: 'destructive',
           onPress: () => {
             snippets.forEach(s => deleteSnippet(s.id));
-            void showSnackbar('All snippets deleted.', 'info');
+            void showSnackbar(t('settings.allDeleted'), 'info');
           },
         },
       ],
     );
-  }, [snippets, deleteSnippet, showSnackbar]);
+  }, [snippets, deleteSnippet, showSnackbar, t]);
+
+  const handleLanguage = useCallback(async (pref: LanguagePref) => {
+    if (pref === languagePref) return;
+    setLanguagePrefState(pref);
+    const restartNeeded = await setLanguagePref(pref);
+    // Widgets only redraw when told to; repaint them in the new language.
+    await syncWidgetData(SnippetStorage.getAll());
+    if (!restartNeeded) return;
+    // Switching to or from Arabic flips the layout, which only applies on restart.
+    Alert.alert(
+      t('settings.languageRestartTitle'),
+      t('settings.languageRestartMessage'),
+      [{ text: t('settings.restartNow'), onPress: () => LaunchActivity.restartApp() }],
+      { cancelable: false },
+    );
+  }, [languagePref, t]);
+
+  const languageOptions = [
+    { value: 'system' as const, label: t('settings.languageSystem') },
+    { value: 'en' as const, label: LANGUAGE_NAMES.en },
+    { value: 'ar' as const, label: LANGUAGE_NAMES.ar },
+    { value: 'es' as const, label: LANGUAGE_NAMES.es },
+  ];
 
   const [everShown, setEverShown] = React.useState(false);
   React.useEffect(() => { if (visible) setEverShown(true); }, [visible]);
@@ -222,8 +258,8 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
 
         {/* Top app bar */}
         <View style={[styles.header, { paddingTop: Math.max(insets.top, 32) + 4 }]}>
-          <IconButton icon="arrow-back" onPress={onClose} accessibilityLabel="Back" color={colors.onSurface} />
-          <Text style={[Typography.titleLarge, { color: colors.onSurface }]}>Settings</Text>
+          <IconButton icon="arrow-back" onPress={onClose} accessibilityLabel={t('common.back')} color={colors.onSurface} />
+          <Text style={[Typography.titleLarge, { color: colors.onSurface }]}>{t('settings.title')}</Text>
         </View>
 
         <ScrollView
@@ -233,21 +269,21 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
           keyboardShouldPersistTaps="handled"
         >
           {/* ── Monetization ─────────────────────────────────────────── */}
-          <SectionHeader title="Ads" colors={colors} />
+          <SectionHeader title={t('settings.adsSection')} colors={colors} />
           <View style={[styles.card, { backgroundColor: colors.surfaceContainerLow }]}>
             {isAdsRemoved ? (
               <SettingsRow
                 icon="workspace-premium"
-                label="Ads Removed"
-                sublabel="You're enjoying an ad-free experience"
-                value="Active"
+                label={t('settings.adsRemoved')}
+                sublabel={t('settings.adsRemovedSub')}
+                value={t('settings.active')}
                 disabled
               />
             ) : (
               <SettingsRow
                 icon="workspace-premium"
-                label="Remove Ads"
-                sublabel="One-time purchase for lifetime ad-free"
+                label={t('settings.removeAds')}
+                sublabel={t('settings.removeAdsSub')}
                 value={removeAdsPrice ?? undefined}
                 onPress={loading === 'ads' ? undefined : handleRemoveAds}
                 disabled={loading === 'ads'}
@@ -258,8 +294,8 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
                 <Divider colors={colors} />
                 <SettingsRow
                   icon="restore"
-                  label="Restore Purchase"
-                  sublabel="Already bought Remove Ads? Get it back here"
+                  label={t('settings.restore')}
+                  sublabel={t('settings.restoreSub')}
                   onPress={loading === 'restore' ? undefined : handleRestore}
                   disabled={loading === 'restore'}
                 />
@@ -268,59 +304,66 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
             <Divider colors={colors} />
             <SettingsRow
               icon={isAdsRemoved ? 'cloud-done' : 'wifi'}
-              label={isAdsRemoved ? 'Offline Access' : 'Internet Required'}
-              sublabel={
-                isAdsRemoved
-                  ? 'App works without an internet connection'
-                  : 'Remove Ads to unlock full offline use'
-              }
+              label={isAdsRemoved ? t('settings.offline') : t('settings.internetRequired')}
+              sublabel={isAdsRemoved ? t('settings.offlineSub') : t('settings.internetRequiredSub')}
               disabled
             />
           </View>
 
+          {/* ── General ──────────────────────────────────────────────── */}
+          <SectionHeader title={t('settings.generalSection')} colors={colors} />
+          <View style={[styles.card, { backgroundColor: colors.surfaceContainerLow }]}>
+            <SettingsRow
+              icon="translate"
+              label={t('settings.language')}
+              sublabel={languagePref === 'system' ? t('settings.languageSystem') : LANGUAGE_NAMES[languagePref]}
+              onPress={() => setLanguagePickerVisible(true)}
+            />
+          </View>
+
           {/* ── Widget ───────────────────────────────────────────────── */}
-          <SectionHeader title="Home screen widget" colors={colors} />
+          <SectionHeader title={t('settings.widgetSection')} colors={colors} />
           <View style={[styles.card, { backgroundColor: colors.surfaceContainerLow }]}>
             <SettingsRow
               icon="widgets"
-              label="Many widget sizes available"
-              sublabel={'From a small single snippet to a full-page list. Long-press your home screen → "Widgets" → search "Snippy" to pick one.'}
+              label={t('settings.widgetSizes')}
+              sublabel={t('settings.widgetSizesSub')}
               disabled
             />
           </View>
 
           {/* ── Data ─────────────────────────────────────────────────── */}
-          <SectionHeader title="Data" colors={colors} />
+          <SectionHeader title={t('settings.dataSection')} colors={colors} />
           <View style={[styles.card, { backgroundColor: colors.surfaceContainerLow }]}>
-            <SettingsRow icon="inventory-2" label="Snippets Stored" value={`${snippets.length}`} disabled />
+            <SettingsRow icon="inventory-2" label={t('settings.stored')} value={`${snippets.length}`} disabled />
             <Divider colors={colors} />
             <SettingsRow
               icon="file-upload"
-              label="Export All Snippets"
-              sublabel="Copies all snippets as JSON to clipboard"
+              label={t('settings.export')}
+              sublabel={t('settings.exportSub')}
               onPress={handleExport}
             />
             <Divider colors={colors} />
             <SettingsRow
               icon="delete-sweep"
-              label="Clear All Snippets"
-              sublabel="Permanently delete every snippet"
+              label={t('settings.clearAll')}
+              sublabel={t('settings.clearAllSub')}
               onPress={handleClearAll}
               destructive
             />
           </View>
 
           {/* ── About ────────────────────────────────────────────────── */}
-          <SectionHeader title="About" colors={colors} />
+          <SectionHeader title={t('settings.aboutSection')} colors={colors} />
           <View style={[styles.card, { backgroundColor: colors.surfaceContainerLow }]}>
-            <SettingsRow icon="apps" label="App Name" value="Snippy" disabled />
+            <SettingsRow icon="apps" label={t('settings.appName')} value="Snippy" disabled />
             <Divider colors={colors} />
-            <SettingsRow icon="info-outline" label="Version" value={APP_VERSION} disabled />
+            <SettingsRow icon="info-outline" label={t('settings.version')} value={APP_VERSION} disabled />
             <Divider colors={colors} />
             <SettingsRow
               icon="privacy-tip"
-              label="Privacy Policy"
-              sublabel="How we handle your data"
+              label={t('settings.privacy')}
+              sublabel={t('settings.privacySub')}
               onPress={() => setPrivacyVisible(true)}
             />
           </View>
@@ -330,6 +373,15 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
 
         <SnackbarHost current={snackbar} onDismiss={dismissSnackbar} bottomOffset={24} />
       </Animated.View>
+
+      <OptionPickerDialog
+        visible={languagePickerVisible}
+        title={t('settings.language')}
+        options={languageOptions}
+        selected={languagePref}
+        onSelect={(v) => { void handleLanguage(v); }}
+        onDismiss={() => setLanguagePickerVisible(false)}
+      />
 
       <PrivacyPolicyScreen
         visible={privacyVisible}

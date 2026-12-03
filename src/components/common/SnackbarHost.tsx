@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import React, { useEffect, useRef } from 'react';
 import {
   Animated,
@@ -109,7 +110,7 @@ export function SnackbarHost({
           onPress={dismissCurrent}
           hitSlop={12}
           accessibilityRole="button"
-          accessibilityLabel="Dismiss"
+          accessibilityLabel={i18n.t('snackbar.dismiss')}
           style={styles.close}
         >
           <Icon name="close" size={20} color={colors.inverseOnSurface} />

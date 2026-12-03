@@ -11,6 +11,7 @@ import type { Snippet } from '../../types';
 import { SnippetCard } from './SnippetCard';
 import { useTheme } from '../../context/ThemeContext';
 import { Icon } from '../common/Icon';
+import { useTranslation } from 'react-i18next';
 import { Typography } from '../../utils/theme';
 
 interface SnippetGridProps {
@@ -25,12 +26,13 @@ interface SnippetGridProps {
 }
 
 function EmptyState({ colors }: { colors: { onSurfaceVariant: string; onSurface: string } }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.emptyContainer}>
       <Icon name="content-paste" size={56} color={colors.onSurfaceVariant} />
-      <Text style={[Typography.titleLarge, { color: colors.onSurface }]}>No snippets yet</Text>
+      <Text style={[Typography.titleLarge, { color: colors.onSurface }]}>{t('grid.emptyTitle')}</Text>
       <Text style={[Typography.bodyMedium, styles.emptyBody, { color: colors.onSurfaceVariant }]}>
-        Tap the + button to add your first reusable text block.
+        {t('grid.emptyBody')}
       </Text>
     </View>
   );

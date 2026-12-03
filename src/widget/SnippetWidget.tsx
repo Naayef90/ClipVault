@@ -1,6 +1,7 @@
 import React from 'react';
 import { Appearance } from 'react-native';
 import { FlexWidget, ListWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
+import i18n from '../i18n';
 import type { Snippet } from '../types';
 import type { WidgetVariant } from './widgetConfig';
 
@@ -79,7 +80,7 @@ function clickData(snippet: Snippet) {
 }
 
 function subtitle(snippet: Snippet): string {
-  return (snippet.type ?? 'text') === 'image' ? 'Image' : snippet.content;
+  return (snippet.type ?? 'text') === 'image' ? i18n.t('widget.image') : snippet.content;
 }
 
 function SnippetRow({ snippet, c, dense, compact }: { snippet: Snippet; c: WidgetColors; dense?: boolean; compact?: boolean }) {
@@ -205,7 +206,7 @@ function Empty({ c, compact }: { c: WidgetColors; compact?: boolean }) {
       }}
     >
       <TextWidget
-        text={compact ? 'No snippets yet' : 'No snippets yet — tap to add some'}
+        text={compact ? i18n.t('widget.emptyCompact') : i18n.t('widget.empty')}
         maxLines={2}
         style={{ fontSize: 12, color: c.onSurfaceVariant, textAlign: 'center' }}
       />

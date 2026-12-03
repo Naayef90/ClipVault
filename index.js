@@ -1,4 +1,5 @@
 import 'react-native-gesture-handler';
+import './src/i18n';
 import './src/widget/widgetTaskHandler';
 import React, { useEffect } from 'react';
 import { View } from 'react-native';

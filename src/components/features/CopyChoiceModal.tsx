@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../context/ThemeContext';
 import { Shape, Spacing, StateLayer, Typography, withAlpha } from '../../utils/theme';
 import { Icon, type IconName } from '../common/Icon';
@@ -59,6 +60,7 @@ export function CopyChoiceModal({
   onDismiss,
 }: CopyChoiceModalProps) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const { bottom: bottomInset } = useSafeAreaInsets();
   const handle = (fn: () => void) => () => { fn(); onDismiss(); };
 
@@ -81,29 +83,29 @@ export function CopyChoiceModal({
           <View style={[styles.dragHandle, { backgroundColor: colors.onSurfaceVariant }]} />
 
           <Text style={[Typography.titleLarge, styles.title, { color: colors.onSurface }]} numberOfLines={1}>
-            {title || 'Copy as…'}
+            {title || t('copyChoice.fallbackTitle')}
           </Text>
           <Text style={[Typography.bodyMedium, styles.subtitle, { color: colors.onSurfaceVariant }]}>
-            Choose what to copy to the clipboard
+            {t('copyChoice.subtitle')}
           </Text>
 
           <Option
             icon="notes"
-            label="Copy text"
-            description="Copy the text content only"
+            label={t('copyChoice.copyText')}
+            description={t('copyChoice.copyTextDesc')}
             onPress={handle(onCopyText)}
           />
           <Option
             icon="image"
-            label="Copy image"
-            description="Copy the image only"
+            label={t('copyChoice.copyImage')}
+            description={t('copyChoice.copyImageDesc')}
             onPress={handle(onCopyImage)}
           />
           <View style={[styles.divider, { backgroundColor: colors.outlineVariant }]} />
           <Option
             icon="share"
-            label="Share…"
-            description="Send text and image together"
+            label={t('copyChoice.share')}
+            description={t('copyChoice.shareDesc')}
             onPress={handle(onShare)}
           />
         </Pressable>

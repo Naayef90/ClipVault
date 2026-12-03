@@ -2,6 +2,7 @@ import { useCallback, useRef } from 'react';
 import { AppState } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
+import i18n from 'i18next';
 
 interface ClipboardResult {
   success: boolean;
@@ -22,7 +23,7 @@ export function useClipboardManager() {
   const copyToClipboard = useCallback(
     async (content: string): Promise<ClipboardResult> => {
       if (AppState.currentState !== 'active') {
-        return { success: false, error: 'App is not in the foreground.' };
+        return { success: false, error: i18n.t('clipboard.notForeground') };
       }
 
       pendingRef.current = content;
@@ -34,7 +35,7 @@ export function useClipboardManager() {
       } catch (err) {
         return {
           success: false,
-          error: err instanceof Error ? err.message : 'Clipboard write failed.',
+          error: err instanceof Error ? err.message : i18n.t('clipboard.writeFailed'),
         };
       } finally {
         // Scrub from local scope immediately — removes the binding so GC can

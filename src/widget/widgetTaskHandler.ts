@@ -3,7 +3,8 @@ import * as Clipboard from 'expo-clipboard';
 import * as FileSystem from 'expo-file-system';
 import { MMKV } from 'react-native-mmkv';
 import { parseSnippetArray } from '../utils/validation';
-import { AndroidToast, LaunchActivity } from '../utils/nativeModules';
+import i18n from '../i18n';
+import { AndroidToast, openCopyChoice } from '../utils/nativeModules';
 import { SnippetWidget } from './SnippetWidget';
 import { WIDGETS } from './widgetConfig';
 import type { SnippetType } from '../types';
@@ -47,7 +48,7 @@ registerWidgetTaskHandler(async (event) => {
     if (type === 'text') {
       if (data?.content) {
         await Clipboard.setStringAsync(data.content);
-        AndroidToast.show('Copied!');
+        AndroidToast.show(i18n.t('widget.copied'));
       }
     } else if (type === 'image') {
       if (data?.imageUri) {
@@ -56,13 +57,13 @@ registerWidgetTaskHandler(async (event) => {
             encoding: FileSystem.EncodingType.Base64,
           });
           await Clipboard.setImageAsync(b64);
-          AndroidToast.show('Image copied!');
+          AndroidToast.show(i18n.t('widget.imageCopied'));
         } catch {
-          AndroidToast.show('Failed to copy image');
+          AndroidToast.show(i18n.t('widget.imageCopyFailed'));
         }
       }
     } else if (type === 'both') {
-      LaunchActivity.openCopyChoice({
+      openCopyChoice({
         title:    data?.title    ?? '',
         content:  data?.content  ?? '',
         imageUri: data?.imageUri ?? '',
