@@ -16,6 +16,7 @@ import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { Typography } from './src/utils/theme';
 import { SnippetProvider } from './src/context/SnippetContext';
 import { BillingProvider } from './src/context/BillingContext';
+import { LockProvider } from './src/context/LockContext';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { NoInternetScreen } from './src/screens/NoInternetScreen';
 
@@ -98,8 +99,10 @@ export default function App() {
         <ThemeProvider>
           <BillingProvider>
             <SnippetProvider>
-              <StatusBar style="auto" />
-              <HomeScreen />
+              <LockProvider>
+                <StatusBar style="auto" />
+                <HomeScreen />
+              </LockProvider>
             </SnippetProvider>
           </BillingProvider>
         </ThemeProvider>
