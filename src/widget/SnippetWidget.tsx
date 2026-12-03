@@ -2,6 +2,7 @@ import React from 'react';
 import { Appearance } from 'react-native';
 import { FlexWidget, ListWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
 import i18n from '../i18n';
+import { LockStorage } from '../storage/LockStorage';
 import type { Snippet } from '../types';
 import type { WidgetVariant } from './widgetConfig';
 
@@ -69,14 +70,9 @@ function ordered(snippets: Snippet[]): Snippet[] {
   });
 }
 
+/** Only the id: the task handler looks the snippet up, so content never sits in the widget's tap intent. */
 function clickData(snippet: Snippet) {
-  return {
-    snippetId: snippet.id,
-    type: snippet.type ?? 'text',
-    title: snippet.title,
-    content: snippet.content,
-    imageUri: snippet.imageUri ?? '',
-  };
+  return { snippetId: snippet.id };
 }
 
 function subtitle(snippet: Snippet): string {
@@ -85,6 +81,8 @@ function subtitle(snippet: Snippet): string {
 
 function SnippetRow({ snippet, c, dense, compact }: { snippet: Snippet; c: WidgetColors; dense?: boolean; compact?: boolean }) {
   const type = snippet.type ?? 'text';
+  // App lock on: titles only.
+  const hideContent = LockStorage.isEnabled();
   return (
     <FlexWidget
       clickAction="COPY_SNIPPET"
@@ -124,7 +122,7 @@ function SnippetRow({ snippet, c, dense, compact }: { snippet: Snippet; c: Widge
             style={{ fontSize: 14, fontWeight: '500', color: c.onSurface }}
           />
         </FlexWidget>
-        {!dense && (
+        {!dense && !hideContent && (
           <TextWidget
             text={subtitle(snippet)}
             maxLines={1}
@@ -133,7 +131,7 @@ function SnippetRow({ snippet, c, dense, compact }: { snippet: Snippet; c: Widge
           />
         )}
       </FlexWidget>
-      {type !== 'text' && !compact && (
+      {type !== 'text' && !compact && !hideContent && (
         <FlexWidget style={{ marginLeft: 8 }}>
           <Icon path={ICON.image} color={c.onSurfaceVariant} size={16} />
         </FlexWidget>

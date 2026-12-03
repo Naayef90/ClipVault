@@ -5,11 +5,11 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { getLocales } from 'expo-localization';
 import { I18nManager } from 'react-native';
-import { MMKV } from 'react-native-mmkv';
 import en from './locales/en';
 import ar from './locales/ar';
 import es from './locales/es';
 import { SNIPPET_CATEGORIES } from '../types';
+import { appSettings as settings } from '../storage/appSettings';
 
 export type AppLanguage = 'en' | 'ar' | 'es';
 export type LanguagePref = 'system' | AppLanguage;
@@ -21,9 +21,6 @@ export const LANGUAGE_NAMES: Record<AppLanguage, string> = {
   es: 'Español',
 };
 
-// Own MMKV instance so the headless widget task can read it without the
-// main app's storage being initialised.
-const settings = new MMKV({ id: 'app_settings' });
 const LANGUAGE_KEY = 'language';
 const RTL_RESTART_KEY = 'rtl_restart_at';
 

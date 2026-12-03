@@ -5,6 +5,7 @@ import {
   Animated,
   BackHandler,
   Dimensions,
+  Switch,
   Pressable,
   ScrollView,
   StatusBar,
@@ -23,6 +24,8 @@ import {
 import { LaunchActivity } from '../utils/nativeModules';
 import { syncWidgetData } from '../services/WidgetBridge';
 import { OptionPickerDialog } from '../components/common/OptionPickerDialog';
+import { useLock } from '../context/LockContext';
+import { LOCK_TIMEOUTS, type LockTimeout } from '../storage/LockStorage';
 import { purchaseErrorMessage, purchaseOutcomeMessage, useInAppBilling } from '../hooks/useInAppBilling';
 import { useSnippets } from '../context/SnippetContext';
 import { useSnackbar } from '../hooks/useSnackbar';
@@ -52,9 +55,11 @@ interface SettingsRowProps {
   onPress?: () => void;
   destructive?: boolean;
   disabled?: boolean;
+  /** Replaces the value/chevron, e.g. a Switch. */
+  trailing?: React.ReactNode;
 }
 
-function SettingsRow({ icon, label, sublabel, value, onPress, destructive, disabled }: SettingsRowProps) {
+function SettingsRow({ icon, label, sublabel, value, onPress, destructive, disabled, trailing }: SettingsRowProps) {
   const { colors } = useTheme();
   const interactive = !!onPress && !disabled;
   const accent = destructive ? colors.error : colors.onSurfaceVariant;
@@ -75,7 +80,9 @@ function SettingsRow({ icon, label, sublabel, value, onPress, destructive, disab
           <Text style={[Typography.bodyMedium, { color: colors.onSurfaceVariant }]}>{sublabel}</Text>
         ) : null}
       </View>
-      {value ? (
+      {trailing ? (
+        trailing
+      ) : value ? (
         <Text style={[Typography.labelLarge, { color: colors.onSurfaceVariant }]}>{value}</Text>
       ) : interactive ? (
         <Icon name="chevron-right" color={colors.onSurfaceVariant} />
@@ -107,6 +114,15 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
   const [privacyVisible, setPrivacyVisible] = useState(false);
   const [languagePickerVisible, setLanguagePickerVisible] = useState(false);
   const [languagePref, setLanguagePrefState] = useState<LanguagePref>(getLanguagePref);
+  const { lockEnabled, timeoutMs, setLockEnabled, setTimeoutMs, canUseDeviceAuth, pauseLock } = useLock();
+  const [deviceAuthOk, setDeviceAuthOk] = useState(true);
+  const [lockBusy, setLockBusy] = useState(false);
+  const [timeoutPickerVisible, setTimeoutPickerVisible] = useState(false);
+
+  // Re-check each time Settings opens: the user may have just set up a screen lock.
+  useEffect(() => {
+    if (visible) void canUseDeviceAuth().then(setDeviceAuthOk);
+  }, [visible, canUseDeviceAuth]);
 
   useEffect(() => {
     if (!visible) return;
@@ -154,6 +170,7 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
   }, [visible]);
 
   const handleRemoveAds = useCallback(async () => {
+    pauseLock();
     setLoading('ads');
     try {
       const { text, kind } = purchaseOutcomeMessage(await purchaseAdsRemoval());
@@ -163,7 +180,7 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
     } finally {
       setLoading(null);
     }
-  }, [purchaseAdsRemoval, showSnackbar]);
+  }, [purchaseAdsRemoval, showSnackbar, pauseLock]);
 
   const handleRestore = useCallback(async () => {
     setLoading('restore');
@@ -224,6 +241,25 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
       { cancelable: false },
     );
   }, [languagePref, t]);
+
+  const handleLockToggle = useCallback(async (enabled: boolean) => {
+    setLockBusy(true);
+    try {
+      const ok = await setLockEnabled(enabled);
+      if (enabled && !ok) await showSnackbar(t('settings.lockSetupFailed'), 'error');
+      else await showSnackbar(enabled ? t('settings.lockOn') : t('settings.lockOff'), 'success');
+    } finally {
+      setLockBusy(false);
+    }
+  }, [setLockEnabled, showSnackbar, t]);
+
+  const timeoutLabels: Record<LockTimeout, string> = {
+    0: t('settings.lockImmediately'),
+    60000: t('settings.lockOneMinute'),
+    300000: t('settings.lockFiveMinutes'),
+    900000: t('settings.lockFifteenMinutes'),
+  };
+  const timeoutOptions = LOCK_TIMEOUTS.map(ms => ({ value: String(ms), label: timeoutLabels[ms] }));
 
   const languageOptions = [
     { value: 'system' as const, label: t('settings.languageSystem') },
@@ -310,6 +346,39 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
             />
           </View>
 
+          {/* ── Security ─────────────────────────────────────────────── */}
+          <SectionHeader title={t('settings.securitySection')} colors={colors} />
+          <View style={[styles.card, { backgroundColor: colors.surfaceContainerLow }]}>
+            <SettingsRow
+              icon="lock-outline"
+              label={t('settings.appLock')}
+              sublabel={deviceAuthOk || lockEnabled ? t('settings.appLockSub') : t('settings.appLockUnavailable')}
+              onPress={lockBusy || (!deviceAuthOk && !lockEnabled) ? undefined : () => { void handleLockToggle(!lockEnabled); }}
+              disabled={lockBusy || (!deviceAuthOk && !lockEnabled)}
+              trailing={
+                <Switch
+                  value={lockEnabled}
+                  onValueChange={(v) => { void handleLockToggle(v); }}
+                  disabled={lockBusy || (!deviceAuthOk && !lockEnabled)}
+                  trackColor={{ false: colors.surfaceContainerHighest, true: colors.primary }}
+                  thumbColor={lockEnabled ? colors.onPrimary : colors.outline}
+                  accessibilityLabel={t('settings.appLock')}
+                />
+              }
+            />
+            {lockEnabled && (
+              <>
+                <Divider colors={colors} />
+                <SettingsRow
+                  icon="timer"
+                  label={t('settings.lockAfter')}
+                  sublabel={timeoutLabels[timeoutMs]}
+                  onPress={() => setTimeoutPickerVisible(true)}
+                />
+              </>
+            )}
+          </View>
+
           {/* ── General ──────────────────────────────────────────────── */}
           <SectionHeader title={t('settings.generalSection')} colors={colors} />
           <View style={[styles.card, { backgroundColor: colors.surfaceContainerLow }]}>
@@ -381,6 +450,15 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
         selected={languagePref}
         onSelect={(v) => { void handleLanguage(v); }}
         onDismiss={() => setLanguagePickerVisible(false)}
+      />
+
+      <OptionPickerDialog
+        visible={timeoutPickerVisible}
+        title={t('settings.lockAfter')}
+        options={timeoutOptions}
+        selected={String(timeoutMs)}
+        onSelect={(v) => setTimeoutMs(Number(v) as LockTimeout)}
+        onDismiss={() => setTimeoutPickerVisible(false)}
       />
 
       <PrivacyPolicyScreen

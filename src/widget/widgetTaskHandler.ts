@@ -4,7 +4,8 @@ import * as FileSystem from 'expo-file-system';
 import { MMKV } from 'react-native-mmkv';
 import { parseSnippetArray } from '../utils/validation';
 import i18n from '../i18n';
-import { AndroidToast, openCopyChoice } from '../utils/nativeModules';
+import { AndroidToast, LaunchActivity, openCopyChoice } from '../utils/nativeModules';
+import { LockStorage, WIDGET_UNLOCK_HOST } from '../storage/LockStorage';
 import { SnippetWidget } from './SnippetWidget';
 import { WIDGETS } from './widgetConfig';
 import type { SnippetType } from '../types';
@@ -35,23 +36,35 @@ async function refreshWidget() {
 
 registerWidgetTaskHandler(async (event) => {
   if (event.widgetAction === 'WIDGET_CLICK' && event.clickAction === 'COPY_SNIPPET') {
-    const data = event.clickActionData as {
+    const tap = event.clickActionData as {
       snippetId?: string;
+      // Widgets drawn by older versions also carry the snippet itself.
       type?: SnippetType;
       title?: string;
       content?: string;
       imageUri?: string;
     } | undefined;
+    if (!tap?.snippetId) return;
 
-    const type = data?.type ?? 'text';
+    if (LockStorage.isLockedForWidget()) {
+      // Hand the tap to the app, which asks for the unlock first.
+      const nonce = LockStorage.createWidgetNonce();
+      LaunchActivity.openApp(
+        `com.clipboardsnippetboard.app://${WIDGET_UNLOCK_HOST}?id=${encodeURIComponent(tap.snippetId)}&n=${nonce}`,
+      );
+      return;
+    }
+
+    const data = loadSnippets().find(s => s.id === tap.snippetId) ?? tap;
+    const type = data.type ?? 'text';
 
     if (type === 'text') {
-      if (data?.content) {
+      if (data.content) {
         await Clipboard.setStringAsync(data.content);
         AndroidToast.show(i18n.t('widget.copied'));
       }
     } else if (type === 'image') {
-      if (data?.imageUri) {
+      if (data.imageUri) {
         try {
           const b64 = await FileSystem.readAsStringAsync(data.imageUri, {
             encoding: FileSystem.EncodingType.Base64,
@@ -64,9 +77,9 @@ registerWidgetTaskHandler(async (event) => {
       }
     } else if (type === 'both') {
       openCopyChoice({
-        title:    data?.title    ?? '',
-        content:  data?.content  ?? '',
-        imageUri: data?.imageUri ?? '',
+        title:    data.title    ?? '',
+        content:  data.content  ?? '',
+        imageUri: data.imageUri ?? '',
       });
     }
     return;

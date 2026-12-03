@@ -21,6 +21,8 @@ class MainActivity : ReactActivity() {
     SplashScreenManager.registerOnActivity(this)
     // @generated end expo-splashscreen
     super.onCreate(null)
+    // App lock: keep Snippy out of the recents preview and screenshots.
+    SecureWindow.apply(this)
   }
 
   /**

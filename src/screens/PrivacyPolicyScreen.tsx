@@ -30,6 +30,7 @@ const SECTIONS = [
   'camera',
   'clipboard',
   'widget',
+  'lock',
   'ads',
   'purchases',
   'internet',

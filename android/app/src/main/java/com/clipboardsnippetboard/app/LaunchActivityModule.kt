@@ -34,6 +34,30 @@ class LaunchActivityModule(
         reactContext.startActivity(intent)
     }
 
+    /** App lock on: hide the app from recents and screenshots (FLAG_SECURE). */
+    @ReactMethod
+    fun setSecure(secure: Boolean) {
+        SecureWindow.setSecure(reactContext, secure)
+        val activity = currentActivity ?: return
+        activity.runOnUiThread { SecureWindow.apply(activity, secure) }
+    }
+
+    /** Opens Snippy itself on a deep link (widget tap while locked). */
+    @ReactMethod
+    fun openApp(url: String) {
+        val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)).apply {
+            setPackage(reactContext.packageName)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        try { reactContext.startActivity(intent) } catch (_: Exception) { }
+    }
+
+    /** Sends Snippy to the background, e.g. after an unlock-and-copy from the widget. */
+    @ReactMethod
+    fun moveToBack() {
+        currentActivity?.moveTaskToBack(true)
+    }
+
     /** Restarts the app process, used after a language change flips RTL/LTR. */
     @ReactMethod
     fun restartApp() {

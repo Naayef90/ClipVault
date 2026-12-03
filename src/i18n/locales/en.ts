@@ -165,6 +165,18 @@ const en = {
     languageRestartTitle: 'Restart Snippy',
     languageRestartMessage: 'Snippy will restart to apply the language.',
     restartNow: 'Restart',
+    securitySection: 'Security',
+    appLock: 'App lock',
+    appLockSub: 'Ask for fingerprint, face or PIN to open Snippy',
+    appLockUnavailable: 'Set up a screen lock on your phone first',
+    lockAfter: 'Lock after',
+    lockImmediately: 'Immediately',
+    lockOneMinute: 'After 1 minute',
+    lockFiveMinutes: 'After 5 minutes',
+    lockFifteenMinutes: 'After 15 minutes',
+    lockOn: 'App lock is on.',
+    lockOff: 'App lock is off.',
+    lockSetupFailed: "Couldn't confirm it's you. App lock is still off.",
     widgetSection: 'Home screen widget',
     widgetSizes: 'Many widget sizes available',
     widgetSizesSub:
@@ -188,6 +200,14 @@ const en = {
     version: 'Version',
     privacy: 'Privacy Policy',
     privacySub: 'How we handle your data',
+  },
+
+  lock: {
+    title: 'Snippy is locked',
+    body: 'Unlock with your fingerprint, face or PIN.',
+    unlock: 'Unlock',
+    prompt: 'Unlock Snippy',
+    noScreenLock: 'Your phone no longer has a screen lock, so app lock was turned off.',
   },
 
   snackbar: {
@@ -243,7 +263,10 @@ const en = {
       'The App writes to your device clipboard only when you explicitly tap "Copy" on a snippet. The App does not read your clipboard in the background, does not monitor clipboard changes, and does not access clipboard content from other apps.',
     widgetTitle: 'Home Screen Widget',
     widgetBody:
-      'If you add a Snippy widget, it shows your snippet titles and text on your home screen, where anyone who can see your unlocked screen can read them. To show them, the App keeps a copy of your snippets in its private storage for the widget. Remove the widget if you do not want snippets visible on your home screen.',
+      'If you add a Snippy widget, it shows your snippet titles and text on your home screen, where anyone who can see your unlocked screen can read them. To show them, the App keeps a copy of your snippets in its private storage for the widget. While App lock is on, the widget shows titles only. Remove the widget if you do not want snippets visible on your home screen.',
+    lockTitle: 'App Lock',
+    lockBody:
+      "If you turn on App lock, Snippy asks for your phone's own fingerprint, face or PIN unlock. Android performs this check; Snippy never sees or stores your fingerprint, face data or PIN. While App lock is on, home screen widgets show snippet titles only, and Snippy is hidden from the recent-apps view and from screenshots.",
     adsTitle: 'Advertising',
     adsBody:
       "The App shows banner and full-screen advertisements served by Google AdMob. To deliver ads, measure them, and prevent fraud, AdMob may collect your device's advertising ID, IP address, and app interaction data, as described in Google's privacy policy (policies.google.com/privacy). The App requests non-personalised ads only. You can reset or delete your advertising ID in your device's Google settings.",

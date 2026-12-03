@@ -120,7 +120,8 @@
         }
       ],
       "expo-font",
-      "expo-localization"
+      "expo-localization",
+      "expo-local-authentication"
     ],
     "extra": {
       "eas": {

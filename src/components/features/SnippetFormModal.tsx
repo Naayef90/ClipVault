@@ -15,6 +15,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Trans, useTranslation } from 'react-i18next';
 import { categoryLabel } from '../../i18n';
+import { useLock } from '../../context/LockContext';
 import type { Snippet, SnippetFormData, SnippetType } from '../../types';
 import {
   MAX_CATEGORY_LENGTH,
@@ -67,6 +68,7 @@ export function SnippetFormModal({
 }: SnippetFormModalProps) {
   const { colors, isDark } = useTheme();
   const { t } = useTranslation();
+  const { pauseLock } = useLock();
   const insets = useSafeAreaInsets();
   const [form, setForm] = useState<SnippetFormData>(EMPTY_FORM);
   const [errors, setErrors] = useState<ValidationResult['errors']>({});
@@ -119,6 +121,7 @@ export function SnippetFormModal({
       {
         text: t('form.camera'),
         onPress: async () => {
+          pauseLock();
           const uri = await pickImageFromCamera();
           if (uri) {
             const saved = await saveSnippetImage(uri);
@@ -129,6 +132,7 @@ export function SnippetFormModal({
       {
         text: t('form.gallery'),
         onPress: async () => {
+          pauseLock();
           const uri = await pickImageFromGallery();
           if (uri) {
             const saved = await saveSnippetImage(uri);
@@ -138,7 +142,7 @@ export function SnippetFormModal({
       },
       { text: t('common.cancel'), style: 'cancel' },
     ]);
-  }, [setField, t]);
+  }, [setField, t, pauseLock]);
 
   const isEditing = editTarget !== null;
   const showContent = form.type === 'text' || form.type === 'both';

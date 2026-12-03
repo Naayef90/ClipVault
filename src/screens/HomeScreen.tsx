@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -28,7 +28,8 @@ import { Shape, Spacing, Typography } from '../utils/theme';
 import { Icon } from '../components/common/Icon';
 import { IconButton } from '../components/common/IconButton';
 import { readImageAsBase64 } from '../utils/imageStorage';
-import { LaunchActivity } from '../utils/nativeModules';
+import { AndroidToast, LaunchActivity } from '../utils/nativeModules';
+import { useLock } from '../context/LockContext';
 
 export function HomeScreen() {
   const { colors, isDark } = useTheme();
@@ -38,6 +39,7 @@ export function HomeScreen() {
   const { isAdsRemoved, removeAdsPrice, purchaseAdsRemoval } = useInAppBilling();
   const { copyToClipboard } = useClipboardManager();
   const { current: snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
+  const { locked, pauseLock, pendingWidgetSnippetId, clearPendingWidgetSnippet } = useLock();
 
   const [formVisible,       setFormVisible]       = useState(false);
   const [settingsVisible,   setSettingsVisible]   = useState(false);
@@ -102,12 +104,13 @@ export function HomeScreen() {
 
   const handleShare = useCallback(() => {
     if (!copyTarget) return;
+    pauseLock();
     LaunchActivity.shareSnippet({
       content:  copyTarget.content,
       imageUri: copyTarget.imageUri ?? '',
       chooserTitle: t('nativeCopyChoice.shareVia'),
     });
-  }, [copyTarget, t]);
+  }, [copyTarget, t, pauseLock]);
 
   const handlePin = useCallback((snippet: Snippet) => {
     togglePin(snippet.id);
@@ -157,6 +160,7 @@ export function HomeScreen() {
         {
           text: t('common.continue'),
           onPress: async () => {
+            pauseLock();
             try {
               const { text, kind } = purchaseOutcomeMessage(await purchaseAdsRemoval());
               await showSnackbar(text, kind);
@@ -167,7 +171,35 @@ export function HomeScreen() {
         },
       ],
     );
-  }, [purchaseAdsRemoval, removeAdsPrice, showSnackbar, t]);
+  }, [purchaseAdsRemoval, removeAdsPrice, showSnackbar, t, pauseLock]);
+
+  // A widget tap while locked opens Snippy; once unlocked, finish what the tap
+  // asked for, then step out of the way.
+  useEffect(() => {
+    if (locked || !pendingWidgetSnippetId || isLoading) return;
+    const snippet = snippets.find(s => s.id === pendingWidgetSnippetId);
+    clearPendingWidgetSnippet();
+    if (!snippet) return;
+    const type = snippet.type ?? 'text';
+    if (type === 'both') {
+      setCopyTarget(snippet);
+      return;
+    }
+    void (async () => {
+      try {
+        if (type === 'image' && snippet.imageUri) {
+          await Clipboard.setImageAsync(await readImageAsBase64(snippet.imageUri));
+          AndroidToast.show(t('widget.imageCopied'));
+        } else {
+          await Clipboard.setStringAsync(snippet.content);
+          AndroidToast.show(t('widget.copied'));
+        }
+        LaunchActivity.moveToBack();
+      } catch {
+        await showSnackbar(t('home.copyFailed'), 'error');
+      }
+    })();
+  }, [locked, pendingWidgetSnippetId, isLoading, snippets, clearPendingWidgetSnippet, showSnackbar, t]);
 
   // Safe top padding — under Android 15 edge-to-edge the window draws behind the
   // status bar, so use the largest reliable inset to keep content clear of it.

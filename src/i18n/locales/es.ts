@@ -162,6 +162,18 @@ const es = {
     languageRestartTitle: 'Reiniciar Snippy',
     languageRestartMessage: 'Snippy se reiniciará para aplicar el idioma.',
     restartNow: 'Reiniciar',
+    securitySection: 'Seguridad',
+    appLock: 'Bloqueo de la app',
+    appLockSub: 'Pedir huella, rostro o PIN para abrir Snippy',
+    appLockUnavailable: 'Primero configura un bloqueo de pantalla en tu teléfono',
+    lockAfter: 'Bloquear tras',
+    lockImmediately: 'Inmediatamente',
+    lockOneMinute: 'Tras 1 minuto',
+    lockFiveMinutes: 'Tras 5 minutos',
+    lockFifteenMinutes: 'Tras 15 minutos',
+    lockOn: 'El bloqueo de la app está activado.',
+    lockOff: 'El bloqueo de la app está desactivado.',
+    lockSetupFailed: 'No se pudo confirmar que eres tú. El bloqueo sigue desactivado.',
     widgetSection: 'Widget de pantalla de inicio',
     widgetSizes: 'Widgets de varios tamaños',
     widgetSizesSub:
@@ -186,6 +198,14 @@ const es = {
     version: 'Versión',
     privacy: 'Política de privacidad',
     privacySub: 'Cómo tratamos tus datos',
+  },
+
+  lock: {
+    title: 'Snippy está bloqueado',
+    body: 'Desbloquea con tu huella, tu rostro o tu PIN.',
+    unlock: 'Desbloquear',
+    prompt: 'Desbloquear Snippy',
+    noScreenLock: 'Tu teléfono ya no tiene bloqueo de pantalla, así que se desactivó el bloqueo de la app.',
   },
 
   snackbar: {
@@ -240,7 +260,10 @@ const es = {
       'La App escribe en el portapapeles de tu dispositivo solo cuando tocas "Copiar" en un fragmento. La App no lee el portapapeles en segundo plano, no supervisa sus cambios y no accede al contenido del portapapeles de otras apps.',
     widgetTitle: 'Widget de pantalla de inicio',
     widgetBody:
-      'Si añades un widget de Snippy, este muestra los títulos y textos de tus fragmentos en la pantalla de inicio, donde cualquiera que vea tu pantalla desbloqueada puede leerlos. Para mostrarlos, la App guarda una copia de tus fragmentos en su almacenamiento privado para el widget. Quita el widget si no quieres que tus fragmentos se vean en la pantalla de inicio.',
+      'Si añades un widget de Snippy, este muestra los títulos y textos de tus fragmentos en la pantalla de inicio, donde cualquiera que vea tu pantalla desbloqueada puede leerlos. Para mostrarlos, la App guarda una copia de tus fragmentos en su almacenamiento privado para el widget. Mientras el bloqueo de la app está activado, el widget solo muestra los títulos. Quita el widget si no quieres que tus fragmentos se vean en la pantalla de inicio.',
+    lockTitle: 'Bloqueo de la app',
+    lockBody:
+      'Si activas el bloqueo de la app, Snippy te pide el desbloqueo con huella, rostro o PIN de tu propio teléfono. Android realiza esta comprobación; Snippy nunca ve ni guarda tu huella, tus datos faciales ni tu PIN. Mientras el bloqueo está activado, los widgets de la pantalla de inicio solo muestran los títulos, y Snippy se oculta en la vista de apps recientes y en las capturas de pantalla.',
     adsTitle: 'Publicidad',
     adsBody:
       'La App muestra anuncios de banner y de pantalla completa de Google AdMob. Para mostrar y medir los anuncios y prevenir el fraude, AdMob puede recopilar el ID de publicidad de tu dispositivo, tu dirección IP y datos de interacción con la App, como se describe en la política de privacidad de Google (policies.google.com/privacy). La App solo solicita anuncios no personalizados. Puedes restablecer o eliminar tu ID de publicidad en los ajustes de Google de tu dispositivo.',

@@ -18,13 +18,23 @@ interface LaunchActivityInterface {
   openCopyChoice(data: CopyChoiceData): void;
   shareSnippet(data: { content: string; imageUri: string; chooserTitle?: string }): void;
   restartApp(): void;
+  setSecure(secure: boolean): void;
+  moveToBack(): void;
+  openApp(url: string): void;
 }
 
 export const AndroidToast: AndroidToastInterface =
   NativeModules.AndroidToast ?? { show: () => {} };
 
 export const LaunchActivity: LaunchActivityInterface =
-  NativeModules.LaunchActivity ?? { openCopyChoice: () => {}, shareSnippet: () => {}, restartApp: () => {} };
+  NativeModules.LaunchActivity ?? {
+    openCopyChoice: () => {},
+    shareSnippet: () => {},
+    restartApp: () => {},
+    setSecure: () => {},
+    moveToBack: () => {},
+    openApp: () => {},
+  };
 
 /** Every string the native "Copy as…" popup shows, in the current language. */
 export function nativeCopyChoiceStrings(): Record<string, string> {
