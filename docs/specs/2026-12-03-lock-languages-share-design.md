@@ -1,6 +1,6 @@
 # Snippy 2.2.0 — App lock, Arabic & Spanish, share-to-app shortcuts
 
-Date: 2026-12-03 · Status: approved design, not yet implemented
+Date: 2026-12-03 · Status: implemented (see "Implementation notes" at the end)
 Ships together with the v14 fixes (commit 088140d) as version **2.2.0**, submitted only after the v13 review finishes.
 
 Build order: **1. Languages → 2. App lock → 3. Share-to-app shortcuts**, so every new screen is written in all three languages from the start.
@@ -115,3 +115,18 @@ Build order: **1. Languages → 2. App lock → 3. Share-to-app shortcuts**, so 
 - Lock: enable/disable, each timeout, a phone with no screen lock, background and return, recents preview.
 - Widgets: locked and unlocked rendering; tap within and after the timeout; snippets with and without share apps.
 - Share: each installed curated app; uninstalled apps hidden; caption-copy toast for image-only apps; More… opens the share sheet.
+
+---
+
+## Implementation notes (decided while building)
+
+- **Native popup text** is passed from JS (`nativeCopyChoice.*` keys), not Android `strings.xml`, so it follows the in-app language choice rather than the phone's.
+- **Fresh starts always lock** when App lock is on. "Lock after" applies to returning from the background.
+- **Lock pause:** opening the camera, gallery, share sheet or Play purchase pauses the lock for that trip only (the trip must start within 5 s, and trips over 10 min still lock).
+- **Widget tap while locked** opens Snippy through a deep link carrying a one-time token (`lock_widget_nonce`), so other apps can't trigger an unlock-and-copy.
+- **After unlock from the widget:** text/image snippets are copied and Snippy moves to the background; snippets that use the popup ("both" type or with quick-share apps) get the native popup over the home screen.
+- **`CopyChoiceActivity`** now has its own task (`taskAffinity=""`, `excludeFromRecents`), so closing it returns to the home screen, not to Snippy.
+- **If the phone's screen lock is removed**, App lock turns itself off at the next unlock attempt (removing a screen lock already requires the old PIN).
+- **In-app copy button** is unchanged: the in-app "Copy as…" sheet still offers the generic Share. Quick-share apps appear in the widget popup only.
+- **Apps that can't take the share** (for example, a text-only snippet sent to Instagram): Snippy copies the text and opens the app, with a "paste it in {app}" toast.
+- **Privacy policy** gains "App Lock" and "Sharing to Other Apps" sections.

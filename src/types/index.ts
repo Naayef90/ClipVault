@@ -11,6 +11,8 @@ export interface Snippet {
   orderIndex: number;
   dateCreated: number;
   pinned?: boolean;
+  /** Up to 3 app ids from SHARE_APPS, shown in the widget popup. */
+  shareApps?: string[];
 }
 
 export type SnippetFormData = Omit<Snippet, 'id' | 'orderIndex' | 'dateCreated'>;

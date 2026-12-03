@@ -28,7 +28,7 @@ import { Shape, Spacing, Typography } from '../utils/theme';
 import { Icon } from '../components/common/Icon';
 import { IconButton } from '../components/common/IconButton';
 import { readImageAsBase64 } from '../utils/imageStorage';
-import { AndroidToast, LaunchActivity } from '../utils/nativeModules';
+import { AndroidToast, LaunchActivity, needsCopyChoice, openCopyChoice } from '../utils/nativeModules';
 import { useLock } from '../context/LockContext';
 
 export function HomeScreen() {
@@ -181,8 +181,10 @@ export function HomeScreen() {
     clearPendingWidgetSnippet();
     if (!snippet) return;
     const type = snippet.type ?? 'text';
-    if (type === 'both') {
-      setCopyTarget(snippet);
+    if (needsCopyChoice(snippet)) {
+      // Same popup the widget shows, over the home screen.
+      LaunchActivity.moveToBack();
+      openCopyChoice(snippet);
       return;
     }
     void (async () => {

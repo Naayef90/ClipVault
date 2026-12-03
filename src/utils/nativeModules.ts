@@ -1,6 +1,8 @@
 import { NativeModules } from 'react-native';
 import i18n, { currentLanguage, isRTLLanguage } from '../i18n';
 import type en from '../i18n/locales/en';
+import type { Snippet } from '../types';
+import { shareTargetsFor } from '../constants/shareApps';
 
 interface AndroidToastInterface {
   show(message: string): void;
@@ -12,6 +14,16 @@ interface CopyChoiceData {
   imageUri: string;
   strings?: Record<string, string>;
   rtl?: boolean;
+  type?: string;
+  shareApps?: string[];
+  dropsTextPackages?: string[];
+}
+
+export interface InstalledApp {
+  package: string;
+  label: string;
+  /** PNG, base64. */
+  icon: string;
 }
 
 interface LaunchActivityInterface {
@@ -21,6 +33,7 @@ interface LaunchActivityInterface {
   setSecure(secure: boolean): void;
   moveToBack(): void;
   openApp(url: string): void;
+  getInstalledApps(packages: string[]): Promise<InstalledApp[]>;
 }
 
 export const AndroidToast: AndroidToastInterface =
@@ -34,6 +47,7 @@ export const LaunchActivity: LaunchActivityInterface =
     setSecure: () => {},
     moveToBack: () => {},
     openApp: () => {},
+    getInstalledApps: async () => [],
   };
 
 /** Every string the native "Copy as…" popup shows, in the current language. */
@@ -42,11 +56,20 @@ export function nativeCopyChoiceStrings(): Record<string, string> {
   return Object.fromEntries(keys.map(k => [k, i18n.t(`nativeCopyChoice.${k}`)]));
 }
 
-/** Opens the native "Copy as…" popup with translated text. */
-export function openCopyChoice(data: { title: string; content: string; imageUri: string }): void {
+/** Opens the native "Copy as…" popup with translated text and the snippet's share apps. */
+export function openCopyChoice(snippet: Partial<Pick<Snippet, 'title' | 'content' | 'imageUri' | 'type' | 'shareApps'>>): void {
   LaunchActivity.openCopyChoice({
-    ...data,
+    title: snippet.title ?? '',
+    content: snippet.content ?? '',
+    imageUri: snippet.imageUri ?? '',
+    type: snippet.type ?? 'both',
+    ...shareTargetsFor(snippet.shareApps),
     strings: nativeCopyChoiceStrings(),
     rtl: isRTLLanguage(currentLanguage()),
   });
+}
+
+/** Whether a widget tap on this snippet opens the popup instead of copying at once. */
+export function needsCopyChoice(snippet: Partial<Pick<Snippet, 'type' | 'shareApps'>>): boolean {
+  return (snippet.type ?? 'text') === 'both' || (snippet.shareApps?.length ?? 0) > 0;
 }

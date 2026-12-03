@@ -1,4 +1,11 @@
 import type { Snippet, SnippetFormData } from '../types';
+import { MAX_SHARE_APPS, isShareAppId } from '../constants/shareApps';
+
+/** Known app ids only, no repeats, at most 3. */
+function cleanShareApps(ids: string[] | undefined): string[] | undefined {
+  const clean = [...new Set(ids ?? [])].filter(isShareAppId).slice(0, MAX_SHARE_APPS);
+  return clean.length ? clean : undefined;
+}
 import { parseSnippetArray } from '../utils/validation';
 import { generateSecureId } from '../utils/security';
 import { getMMKV } from './mmkvInstance';
@@ -39,6 +46,7 @@ export const SnippetStorage = {
       imageUri: form.imageUri,
       color: form.color,
       category: form.category.trim() || 'General',
+      shareApps: cleanShareApps(form.shareApps),
       orderIndex: maxOrder + 1,
       dateCreated: Date.now(),
     };
@@ -58,6 +66,7 @@ export const SnippetStorage = {
       imageUri: form.imageUri,
       color: form.color,
       category: form.category.trim() || 'General',
+      shareApps: cleanShareApps(form.shareApps),
     };
     all[idx] = updated;
     writeAll(all);

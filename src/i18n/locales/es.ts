@@ -98,6 +98,10 @@ const es = {
     untitled: 'Sin título',
     empty: '(vacío)',
     noImage: 'No se ha elegido ninguna imagen',
+    quickShare: 'Apps para compartir rápido',
+    quickShareHint: 'Elige hasta 3 apps. Toca este fragmento en el widget de la pantalla de inicio para enviarlo a una de ellas con un solo toque.',
+    quickShareNone: 'Ninguna de las apps compatibles está instalada en este teléfono.',
+    quickShareMax: 'Puedes elegir hasta 3 apps.',
   },
 
   categories: {
@@ -238,6 +242,10 @@ const es = {
     imageCopyFailed: 'No se pudo copiar la imagen',
     shareVia: 'Compartir con',
     shareFailed: 'No se pudo abrir el menú de compartir',
+    shareTo: 'Compartir con',
+    more: 'Más…',
+    captionCopied: 'Texto copiado, pégalo como descripción',
+    pasteInApp: 'Texto copiado, pégalo en {app}',
   },
 
   privacy: {
@@ -264,6 +272,9 @@ const es = {
     lockTitle: 'Bloqueo de la app',
     lockBody:
       'Si activas el bloqueo de la app, Snippy te pide el desbloqueo con huella, rostro o PIN de tu propio teléfono. Android realiza esta comprobación; Snippy nunca ve ni guarda tu huella, tus datos faciales ni tu PIN. Mientras el bloqueo está activado, los widgets de la pantalla de inicio solo muestran los títulos, y Snippy se oculta en la vista de apps recientes y en las capturas de pantalla.',
+    shareTitle: 'Compartir con otras apps',
+    shareBody:
+      'Cuando eliges apps para compartir rápido en un fragmento, Snippy comprueba cuáles de una lista fija de apps populares (como WhatsApp, Telegram y Gmail) están instaladas, para mostrar sus nombres e iconos. Snippy no puede ver ninguna otra app de tu teléfono, y esta comprobación nunca sale de tu dispositivo. Un fragmento solo se envía a otra app cuando tocas esa app, y desde ese momento se aplica la política de privacidad de dicha app.',
     adsTitle: 'Publicidad',
     adsBody:
       'La App muestra anuncios de banner y de pantalla completa de Google AdMob. Para mostrar y medir los anuncios y prevenir el fraude, AdMob puede recopilar el ID de publicidad de tu dispositivo, tu dirección IP y datos de interacción con la App, como se describe en la política de privacidad de Google (policies.google.com/privacy). La App solo solicita anuncios no personalizados. Puedes restablecer o eliminar tu ID de publicidad en los ajustes de Google de tu dispositivo.',

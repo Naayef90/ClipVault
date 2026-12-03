@@ -14,6 +14,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -153,19 +154,34 @@ class CopyChoiceActivity : AppCompatActivity() {
             ).apply { setMargins(dp(14f), 0, dp(14f), dp(14f)) }
         }
 
-        options.addView(buildOption("📝", str("copyText", "Copy Text"), str("copyTextDesc", "Copy the text content only"), false) {
-            copyText(content); toast(str("textCopied", "Text copied!")); finish()
-        })
-        options.addView(buildDivider())
-        options.addView(buildOption("🖼️", str("copyImage", "Copy Image"), str("copyImageDesc", "Copy the image only"), false) {
-            copyImage(imageUri); finish()
-        })
-        options.addView(buildDivider())
-        options.addView(buildOption("🔗", str("share", "Share…"), str("shareDesc", "Text + Image via share sheet"), true) {
-            shareSnippet(content, imageUri); finish()
-        })
+        val type = intent.getStringExtra("type") ?: "both"
+        val hasText = type != "image" && content.isNotBlank()
+        val hasImage = type != "text" && imageUri.isNotBlank()
+        val shareApps = intent.getStringArrayListExtra("shareApps") ?: arrayListOf()
 
-        sheet.addView(options)
+        val rows = mutableListOf<View>()
+        if (hasText) rows += buildOption("📝", str("copyText", "Copy Text"), str("copyTextDesc", "Copy the text content only"), false) {
+            copyText(content); toast(str("textCopied", "Text copied!")); finish()
+        }
+        if (hasImage) rows += buildOption("🖼️", str("copyImage", "Copy Image"), str("copyImageDesc", "Copy the image only"), false) {
+            copyImage(imageUri); finish()
+        }
+        // Snippets without chosen apps keep the generic Share row; with apps,
+        // the app squares below (ending in "More…") replace it.
+        if (shareApps.isEmpty()) rows += buildOption("🔗", str("share", "Share…"), str("shareDesc", "Text + Image via share sheet"), true) {
+            shareSnippet(content, imageUri); finish()
+        }
+        rows.forEachIndexed { i, row ->
+            if (i > 0) options.addView(buildDivider())
+            options.addView(row)
+        }
+        if (rows.isNotEmpty()) sheet.addView(options)
+
+        if (shareApps.isNotEmpty()) {
+            val dropsText = (intent.getStringArrayListExtra("dropsTextPackages") ?: arrayListOf()).toSet()
+            val installed = shareApps.mapNotNull { ShareTargets.firstInstalled(this, it) }
+            sheet.addView(buildAppRow(installed, if (hasText) content else "", if (hasImage) imageUri else "", dropsText))
+        }
 
         // Cancel
         sheet.addView(TextView(this).apply {
@@ -260,6 +276,94 @@ class CopyChoiceActivity : AppCompatActivity() {
         return row
     }
 
+    /** "Share to" label plus a row of app squares and a final "More…" square. */
+    private fun buildAppRow(
+        apps: List<ShareTargets.Installed>,
+        content: String,
+        imageUri: String,
+        dropsText: Set<String>
+    ): LinearLayout {
+        val wrap = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(dp(14f), 0, dp(14f), dp(14f)) }
+        }
+        wrap.addView(TextView(this).apply {
+            text = str("shareTo", "Share to")
+            setTextColor(colTextMuted)
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(12f))
+            typeface = Typeface.DEFAULT_BOLD
+            setPaddingRelative(dp(6f), 0, dp(6f), dp(8f))
+        })
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        apps.forEach { app ->
+            row.addView(buildAppSquare(app.label, app.icon, null) {
+                shareToApp(app, content, imageUri, app.packageName in dropsText)
+            })
+        }
+        row.addView(buildAppSquare(str("more", "More…"), null, "⋯") {
+            shareSnippet(content, imageUri); finish()
+        })
+        wrap.addView(row)
+        return wrap
+    }
+
+    private fun buildAppSquare(
+        label: String,
+        icon: android.graphics.drawable.Drawable?,
+        glyph: String?,
+        onClick: () -> Unit
+    ): LinearLayout {
+        val cell = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            background = roundRect(colOption, 14f, colBorder)
+            setPadding(dp(4f), dp(12f), dp(4f), dp(10f))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = dp(4f); marginEnd = dp(4f)
+            }
+            contentDescription = label
+            setOnClickListener { onClick() }
+        }
+        if (icon != null) {
+            cell.addView(ImageView(this).apply {
+                setImageDrawable(icon)
+                layoutParams = LinearLayout.LayoutParams(dp(40f), dp(40f))
+            })
+        } else {
+            cell.addView(TextView(this).apply {
+                text = glyph ?: ""
+                gravity = Gravity.CENTER
+                setTextColor(colOrange)
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(22f))
+                typeface = Typeface.DEFAULT_BOLD
+                background = roundRect(colIconHi, 20f)
+                layoutParams = LinearLayout.LayoutParams(dp(40f), dp(40f))
+            })
+        }
+        cell.addView(TextView(this).apply {
+            text = label
+            setTextColor(colTextDark)
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(11f))
+            gravity = Gravity.CENTER
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(6f) }
+        })
+        return cell
+    }
+
     private fun buildDivider() = View(this).apply {
         setBackgroundColor(colBorder)
         layoutParams = LinearLayout.LayoutParams(
@@ -289,20 +393,50 @@ class CopyChoiceActivity : AppCompatActivity() {
         }
     }
 
+    /** Sends the snippet straight to one app (standard ACTION_SEND, limited to that package). */
+    private fun shareToApp(app: ShareTargets.Installed, content: String, imageUri: String, appDropsText: Boolean) {
+        try {
+            val intent = buildShareIntent(content, imageUri).setPackage(app.packageName)
+            if (intent.resolveActivity(packageManager) != null) {
+                if (appDropsText && content.isNotBlank()) {
+                    // This app ignores shared text, so put it on the clipboard for pasting.
+                    copyText(content)
+                    toast(str("captionCopied", "Text copied, paste it as your caption"))
+                }
+                startActivity(intent)
+            } else {
+                // The app can't take this kind of share (e.g. plain text to an
+                // image-only app): copy the text and just open the app.
+                if (content.isNotBlank()) {
+                    copyText(content)
+                    toast(str("pasteInApp", "Text copied, paste it in {app}").replace("{app}", app.label))
+                }
+                val launch = packageManager.getLaunchIntentForPackage(app.packageName)
+                if (launch != null) startActivity(launch) else toast(str("shareFailed", "Could not open share sheet"))
+            }
+        } catch (_: Exception) {
+            toast(str("shareFailed", "Could not open share sheet"))
+        }
+        finish()
+    }
+
+    private fun buildShareIntent(content: String, rawUri: String): Intent =
+        Intent(Intent.ACTION_SEND).apply {
+            if (rawUri.isNotBlank()) {
+                type = "image/*"
+                val file = File(rawUri.removePrefix("file://"))
+                val uri = FileProvider.getUriForFile(this@CopyChoiceActivity, "$packageName.fileprovider", file)
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            } else {
+                type = "text/plain"
+            }
+            if (content.isNotBlank()) putExtra(Intent.EXTRA_TEXT, content)
+        }
+
     private fun shareSnippet(content: String, rawUri: String) {
         try {
-            val intent = Intent(Intent.ACTION_SEND).apply {
-                if (rawUri.isNotBlank()) {
-                    type = "image/*"
-                    val file = File(rawUri.removePrefix("file://"))
-                    val uri = FileProvider.getUriForFile(this@CopyChoiceActivity, "$packageName.fileprovider", file)
-                    putExtra(Intent.EXTRA_STREAM, uri)
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                } else {
-                    type = "text/plain"
-                }
-                if (content.isNotBlank()) putExtra(Intent.EXTRA_TEXT, content)
-            }
+            val intent = buildShareIntent(content, rawUri)
             startActivity(Intent.createChooser(intent, str("shareVia", "Share via")))
         } catch (_: Exception) {
             toast(str("shareFailed", "Could not open share sheet"))

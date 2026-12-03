@@ -31,6 +31,7 @@ const SECTIONS = [
   'clipboard',
   'widget',
   'lock',
+  'share',
   'ads',
   'purchases',
   'internet',

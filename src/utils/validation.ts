@@ -69,6 +69,10 @@ export function isValidSnippet(value: unknown): value is Snippet {
   ) return false;
   if (obj.type !== undefined && !['text', 'image', 'both'].includes(obj.type as string)) return false;
   if (obj.imageUri !== undefined && typeof obj.imageUri !== 'string') return false;
+  if (
+    obj.shareApps !== undefined &&
+    (!Array.isArray(obj.shareApps) || !obj.shareApps.every(a => typeof a === 'string'))
+  ) return false;
   return true;
 }
 

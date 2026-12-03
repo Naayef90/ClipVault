@@ -5,6 +5,9 @@ import androidx.core.content.FileProvider
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.Promise
+import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
 import java.io.File
 
@@ -30,6 +33,9 @@ class LaunchActivityModule(
                 putExtra("strings", bundle)
             }
             if (data.hasKey("rtl")) putExtra("rtl", data.getBoolean("rtl"))
+            if (data.hasKey("type")) putExtra("type", data.getString("type"))
+            putStringArrayListExtra("shareApps", stringList(data, "shareApps"))
+            putStringArrayListExtra("dropsTextPackages", stringList(data, "dropsTextPackages"))
         }
         reactContext.startActivity(intent)
     }
@@ -56,6 +62,36 @@ class LaunchActivityModule(
     @ReactMethod
     fun moveToBack() {
         currentActivity?.moveTaskToBack(true)
+    }
+
+    private fun stringList(data: ReadableMap, key: String): ArrayList<String> {
+        if (!data.hasKey(key)) return arrayListOf()
+        val arr = data.getArray(key) ?: return arrayListOf()
+        return ArrayList((0 until arr.size()).mapNotNull { arr.getString(it) })
+    }
+
+    /**
+     * For the snippet form: which of the given apps are installed, with their
+     * own name and icon (PNG, base64). Packages must be in the manifest's <queries>.
+     */
+    @ReactMethod
+    fun getInstalledApps(packages: ReadableArray, promise: Promise) {
+        try {
+            val sizePx = (48 * reactContext.resources.displayMetrics.density).toInt()
+            val out = Arguments.createArray()
+            for (i in 0 until packages.size()) {
+                val pkg = packages.getString(i) ?: continue
+                val app = ShareTargets.find(reactContext, pkg) ?: continue
+                out.pushMap(Arguments.createMap().apply {
+                    putString("package", app.packageName)
+                    putString("label", app.label)
+                    putString("icon", ShareTargets.iconPngBase64(app.icon, sizePx))
+                })
+            }
+            promise.resolve(out)
+        } catch (e: Exception) {
+            promise.reject("E_APPS", e)
+        }
     }
 
     /** Restarts the app process, used after a language change flips RTL/LTR. */

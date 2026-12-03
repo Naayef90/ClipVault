@@ -4,7 +4,7 @@ import * as FileSystem from 'expo-file-system';
 import { MMKV } from 'react-native-mmkv';
 import { parseSnippetArray } from '../utils/validation';
 import i18n from '../i18n';
-import { AndroidToast, LaunchActivity, openCopyChoice } from '../utils/nativeModules';
+import { AndroidToast, LaunchActivity, needsCopyChoice, openCopyChoice } from '../utils/nativeModules';
 import { LockStorage, WIDGET_UNLOCK_HOST } from '../storage/LockStorage';
 import { SnippetWidget } from './SnippetWidget';
 import { WIDGETS } from './widgetConfig';
@@ -43,6 +43,7 @@ registerWidgetTaskHandler(async (event) => {
       title?: string;
       content?: string;
       imageUri?: string;
+      shareApps?: string[];
     } | undefined;
     if (!tap?.snippetId) return;
 
@@ -58,7 +59,10 @@ registerWidgetTaskHandler(async (event) => {
     const data = loadSnippets().find(s => s.id === tap.snippetId) ?? tap;
     const type = data.type ?? 'text';
 
-    if (type === 'text') {
+    // "Both" snippets and snippets with quick-share apps open the popup.
+    if (needsCopyChoice(data)) {
+      openCopyChoice(data);
+    } else if (type === 'text') {
       if (data.content) {
         await Clipboard.setStringAsync(data.content);
         AndroidToast.show(i18n.t('widget.copied'));
@@ -75,12 +79,6 @@ registerWidgetTaskHandler(async (event) => {
           AndroidToast.show(i18n.t('widget.imageCopyFailed'));
         }
       }
-    } else if (type === 'both') {
-      openCopyChoice({
-        title:    data.title    ?? '',
-        content:  data.content  ?? '',
-        imageUri: data.imageUri ?? '',
-      });
     }
     return;
   }

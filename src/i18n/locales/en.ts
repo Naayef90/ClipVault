@@ -101,6 +101,10 @@ const en = {
     untitled: 'Untitled',
     empty: '(empty)',
     noImage: 'No image selected',
+    quickShare: 'Quick share apps',
+    quickShareHint: 'Pick up to 3 apps. Tap this snippet on the home screen widget to send it to one of them in one tap.',
+    quickShareNone: 'None of the supported apps are installed on this phone.',
+    quickShareMax: 'You can pick up to 3 apps.',
   },
 
   categories: {
@@ -241,6 +245,10 @@ const en = {
     imageCopyFailed: 'Could not copy image',
     shareVia: 'Share via',
     shareFailed: 'Could not open share sheet',
+    shareTo: 'Share to',
+    more: 'More…',
+    captionCopied: 'Text copied, paste it as your caption',
+    pasteInApp: 'Text copied, paste it in {app}',
   },
 
   privacy: {
@@ -267,6 +275,9 @@ const en = {
     lockTitle: 'App Lock',
     lockBody:
       "If you turn on App lock, Snippy asks for your phone's own fingerprint, face or PIN unlock. Android performs this check; Snippy never sees or stores your fingerprint, face data or PIN. While App lock is on, home screen widgets show snippet titles only, and Snippy is hidden from the recent-apps view and from screenshots.",
+    shareTitle: 'Sharing to Other Apps',
+    shareBody:
+      "When you choose quick share apps for a snippet, Snippy checks which of a fixed list of popular apps (such as WhatsApp, Telegram and Gmail) are installed, so it can show their names and icons. Snippy cannot see any other apps on your phone, and this check never leaves your device. A snippet is sent to another app only when you tap that app, and from then on that app's own privacy policy applies.",
     adsTitle: 'Advertising',
     adsBody:
       "The App shows banner and full-screen advertisements served by Google AdMob. To deliver ads, measure them, and prevent fraud, AdMob may collect your device's advertising ID, IP address, and app interaction data, as described in Google's privacy policy (policies.google.com/privacy). The App requests non-personalised ads only. You can reset or delete your advertising ID in your device's Google settings.",

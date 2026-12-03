@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Trans, useTranslation } from 'react-i18next';
 import { categoryLabel } from '../../i18n';
 import { useLock } from '../../context/LockContext';
+import { ShareAppPicker } from './ShareAppPicker';
 import type { Snippet, SnippetFormData, SnippetType } from '../../types';
 import {
   MAX_CATEGORY_LENGTH,
@@ -58,6 +59,7 @@ const EMPTY_FORM: SnippetFormData = {
   imageUri: undefined,
   color: SNIPPET_ACCENT_COLORS[0],
   category: 'General',
+  shareApps: [],
 };
 
 export function SnippetFormModal({
@@ -84,6 +86,7 @@ export function SnippetFormModal({
           imageUri: editTarget.imageUri,
           color: editTarget.color,
           category: editTarget.category,
+          shareApps: editTarget.shareApps ?? [],
         });
       } else {
         setForm(EMPTY_FORM);
@@ -353,6 +356,12 @@ export function SnippetFormModal({
               placeholder={t('form.customCategoryPlaceholder')}
             />
           </View>
+
+          {/* Quick share apps (shown in the widget popup) */}
+          <ShareAppPicker
+            selected={form.shareApps ?? []}
+            onChange={(ids) => setField('shareApps', ids)}
+          />
 
           {/* Preview */}
           {form.title.trim().length > 0 && (
