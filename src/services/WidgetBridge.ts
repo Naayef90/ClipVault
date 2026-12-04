@@ -27,7 +27,7 @@ export async function syncWidgetData(snippets: Snippet[]): Promise<void> {
       WIDGETS.map(w =>
         requestWidgetUpdate({
           widgetName: w.name,
-          renderWidget: info => SnippetWidget({ snippets, variant: w.variant, width: info.width }),
+          renderWidget: info => SnippetWidget({ snippets, variant: w.variant, width: info.width, height: info.height }),
         }),
       ),
     );

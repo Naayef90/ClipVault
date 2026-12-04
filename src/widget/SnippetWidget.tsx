@@ -217,16 +217,42 @@ interface SnippetWidgetProps {
   variant?: WidgetVariant;
   /** Actual widget width in dp (from WidgetInfo); narrow widgets get a compact layout. */
   width?: number;
+  /** Actual widget height in dp (from WidgetInfo); one-row-tall widgets drop the header. */
+  height?: number;
 }
 
 /** Below this width (dp) rows drop the subtitle and spacing tightens. */
 const COMPACT_WIDTH = 230;
+/** Below this height (dp) a header doesn't fit, whatever size the widget was added at. */
+const STRIP_HEIGHT = 100;
 
-export function SnippetWidget({ snippets, variant = 'list', width }: SnippetWidgetProps) {
+/** Open-app button for header-less widgets: sits at the end of the strip. */
+function OpenButton({ c, compact }: { c: WidgetColors; compact?: boolean }) {
+  const size = compact ? 28 : 32;
+  return (
+    <FlexWidget
+      clickAction="OPEN_APP"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        marginLeft: compact ? 4 : 6,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <Icon path={ICON.open} color={c.onSurfaceVariant} size={compact ? 16 : 18} />
+    </FlexWidget>
+  );
+}
+
+export function SnippetWidget({ snippets, variant = 'list', width, height }: SnippetWidgetProps) {
   const c = widgetColors();
   const compact = width !== undefined && width < COMPACT_WIDTH;
   const list = ordered(snippets);
-  const showHeader = variant === 'list';
+  // Layout follows the real size, so a resized widget still fits: short → strip, tall → header + list.
+  const strip = height !== undefined ? height < STRIP_HEIGHT : variant === 'strip';
+  const showHeader = !strip;
 
   const root = {
     flexDirection: 'column' as const,
@@ -236,10 +262,33 @@ export function SnippetWidget({ snippets, variant = 'list', width }: SnippetWidg
     borderRadius: 24,
   };
 
-  if (variant === 'mini') {
+  if (strip) {
+    // One row tall: scrollable list with the open-app button at the end.
     return (
-      <FlexWidget style={{ ...root, justifyContent: 'center', padding: 6 }}>
-        {list.length === 0 ? <Empty c={c} compact /> : <SnippetRow snippet={list[0]} c={c} dense compact={compact} />}
+      <FlexWidget
+        style={{
+          ...root,
+          flexDirection: 'row',
+          alignItems: 'center',
+          paddingLeft: compact ? 6 : 8,
+          paddingRight: compact ? 4 : 6,
+          paddingVertical: 6,
+        }}
+      >
+        {list.length === 0 ? (
+          <Empty c={c} compact />
+        ) : (
+          <FlexWidget style={{ flex: 1, height: 'match_parent' }}>
+            <ListWidget style={{ width: 'match_parent', height: 'match_parent' }}>
+              {list.map((s, i) => (
+                <FlexWidget key={s.id} style={{ width: 'match_parent', paddingTop: i === 0 ? 0 : 4 }}>
+                  <SnippetRow snippet={s} c={c} dense compact={compact} />
+                </FlexWidget>
+              ))}
+            </ListWidget>
+          </FlexWidget>
+        )}
+        <OpenButton c={c} compact={compact} />
       </FlexWidget>
     );
   }

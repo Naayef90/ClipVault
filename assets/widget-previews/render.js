@@ -12,7 +12,7 @@ const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const CELL = 180; // px per home-screen cell in the preview
 
 const WIDGETS = [
-  { name: 'minisnippetwidget',   w: 2, h: 1, variant: 'mini'  },
+  { name: 'minisnippetwidget',   w: 2, h: 1, variant: 'strip' },
   { name: 'slimsnippetwidget',   w: 3, h: 1, variant: 'strip' },
   { name: 'squaresnippetwidget', w: 2, h: 2, variant: 'list'  },
   { name: 'snippetwidget',       w: 3, h: 2, variant: 'list'  },
@@ -48,7 +48,10 @@ function row(s, dense) {
 
 function body(wd) {
   const W = wd.w * CELL, H = wd.h * CELL;
-  if (wd.variant === 'mini') return { W, H, html: `<div class="w mini" style="width:${W}px;height:${H}px">${row(SAMPLES[0], true)}</div>` };
+  if (wd.variant === 'strip') {
+    const rows = SAMPLES.map(s => row(s, true)).join('');
+    return { W, H, html: `<div class="w strip" style="width:${W}px;height:${H}px"><div class="list">${rows}</div><span class="open">${ico(OPEN, '#49454F', 30)}</span></div>` };
+  }
   const header = wd.variant === 'list'
     ? `<div class="hd">${ico(CLIP, '#6750A4', 32)}<span>Snippy</span>${ico(OPEN, '#49454F', 30)}</div>` : '';
   const rows = SAMPLES.map(s => row(s, wd.variant !== 'list')).join('');
@@ -59,7 +62,9 @@ const CSS = `
   *{box-sizing:border-box;margin:0}
   body{background:transparent;font-family:Roboto,'Segoe UI',sans-serif}
   .w{background:#F3EDF7;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;padding-bottom:14px}
-  .w.mini{justify-content:center;padding:12px}
+  .w.strip{flex-direction:row;align-items:stretch;padding:12px 8px 12px 14px}
+  .w.strip .list{padding:0}
+  .open{width:58px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
   .hd{display:flex;align-items:center;gap:14px;padding:22px 22px 14px 28px;font-size:30px;font-weight:500;color:#1D1B20}
   .hd span{flex:1}
   .list{padding:0 14px;display:flex;flex-direction:column;gap:8px;overflow:hidden;flex:1}

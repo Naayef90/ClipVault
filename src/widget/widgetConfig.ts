@@ -7,9 +7,7 @@
  *   - android/app/src/main/java/.../widget/*.java
  */
 export type WidgetVariant =
-  /** One snippet, no header (2×1). */
-  | 'mini'
-  /** Scrollable list, no header (3×1, 4×1). */
+  /** Scrollable list, no header, open-app button at the end (2×1, 3×1). */
   | 'strip'
   /** Header + scrollable list. */
   | 'list';
@@ -21,7 +19,7 @@ export interface WidgetDefinition {
 }
 
 export const WIDGETS: readonly WidgetDefinition[] = [
-  { name: 'MiniSnippetWidget',   label: 'Snippy Mini (2×1)',     variant: 'mini'  },
+  { name: 'MiniSnippetWidget',   label: 'Snippy Mini (2×1)',     variant: 'strip' },
   { name: 'SlimSnippetWidget',   label: 'Snippy Slim (3×1)',     variant: 'strip' },
   { name: 'SquareSnippetWidget', label: 'Snippy Square (2×2)',   variant: 'list'  },
   { name: 'SnippetWidget',       label: 'Snippy Standard (3×2)', variant: 'list'  },

@@ -2,7 +2,7 @@
   <string name="app_name">Snippy</string>
   <string name="widget_snippetwidget_description" translatable="false">Show your saved snippets on the home screen</string>
   <string name="widget_slimsnippetwidget_description" translatable="false">Compact scrollable snippet strip</string>
-  <string name="widget_minisnippetwidget_description" translatable="false">Your top snippet, one tap to copy</string>
+  <string name="widget_minisnippetwidget_description" translatable="false">Compact scrollable snippet strip</string>
   <string name="widget_squaresnippetwidget_description" translatable="false">Small snippet list</string>
   <string name="widget_widesnippetwidget_description" translatable="false">Full-width snippet list</string>
   <string name="widget_largesnippetwidget_description" translatable="false">Full-page snippet list</string>

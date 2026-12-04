@@ -57,7 +57,7 @@
               "minHeight": "50dp",
               "targetCellWidth": 2,
               "targetCellHeight": 1,
-              "description": "Your top snippet, one tap to copy",
+              "description": "Compact scrollable snippet strip",
               "previewImage": "./assets/widget-previews/minisnippetwidget_preview.png",
               "resizeMode": "horizontal|vertical"
             },
