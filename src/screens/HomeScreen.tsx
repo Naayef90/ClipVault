@@ -29,6 +29,7 @@ import { Icon } from '../components/common/Icon';
 import { IconButton } from '../components/common/IconButton';
 import { readImageAsBase64 } from '../utils/imageStorage';
 import { AndroidToast, LaunchActivity, needsCopyChoice, openCopyChoice } from '../utils/nativeModules';
+import { getSaveSound } from '../storage/appSettings';
 import { useLock } from '../context/LockContext';
 
 export function HomeScreen() {
@@ -144,6 +145,7 @@ export function HomeScreen() {
       await showSnackbar(t('home.updated'), 'success');
     } else {
       await addSnippet(form);
+      if (getSaveSound()) LaunchActivity.playSaveSound();
       await showSnackbar(t('home.created'), 'success');
     }
     AdScheduler.getInstance().onWriteCommit();

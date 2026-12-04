@@ -166,6 +166,8 @@ const es = {
     languageRestartTitle: 'Reiniciar Snippy',
     languageRestartMessage: 'Snippy se reiniciará para aplicar el idioma.',
     restartNow: 'Reiniciar',
+    saveSound: 'Sonido al guardar',
+    saveSoundSub: 'Reproduce un sonido breve al guardar un fragmento nuevo',
     securitySection: 'Seguridad',
     appLock: 'Bloqueo de la app',
     appLockSub: 'Pedir huella, rostro o PIN para abrir Snippy',
@@ -181,7 +183,7 @@ const es = {
     widgetSection: 'Widget de pantalla de inicio',
     widgetSizes: 'Widgets de varios tamaños',
     widgetSizesSub:
-      'Desde un solo fragmento pequeño hasta una lista de página completa. Mantén pulsada la pantalla de inicio → "Widgets" → busca "Snippy" para elegir uno.',
+      'Desde una franja de una fila hasta una lista de página completa. Mantén pulsada la pantalla de inicio → "Widgets" → busca "Snippy" para elegir uno.',
     dataSection: 'Datos',
     stored: 'Fragmentos guardados',
     export: 'Exportar todos los fragmentos',

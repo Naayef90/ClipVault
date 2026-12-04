@@ -22,6 +22,7 @@ import {
   type LanguagePref,
 } from '../i18n';
 import { LaunchActivity } from '../utils/nativeModules';
+import { getSaveSound, setSaveSound } from '../storage/appSettings';
 import { syncWidgetData } from '../services/WidgetBridge';
 import { OptionPickerDialog } from '../components/common/OptionPickerDialog';
 import { useLock } from '../context/LockContext';
@@ -118,6 +119,13 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
   const [deviceAuthOk, setDeviceAuthOk] = useState(true);
   const [lockBusy, setLockBusy] = useState(false);
   const [timeoutPickerVisible, setTimeoutPickerVisible] = useState(false);
+  const [saveSound, setSaveSoundState] = useState(getSaveSound);
+
+  const handleSaveSoundToggle = useCallback((on: boolean) => {
+    setSaveSound(on);
+    setSaveSoundState(on);
+    if (on) LaunchActivity.playSaveSound(); // let them hear it
+  }, []);
 
   // Re-check each time Settings opens: the user may have just set up a screen lock.
   useEffect(() => {
@@ -387,6 +395,22 @@ export function SettingsScreen({ visible, onClose }: SettingsScreenProps) {
               label={t('settings.language')}
               sublabel={languagePref === 'system' ? t('settings.languageSystem') : LANGUAGE_NAMES[languagePref]}
               onPress={() => setLanguagePickerVisible(true)}
+            />
+            <Divider colors={colors} />
+            <SettingsRow
+              icon="volume-up"
+              label={t('settings.saveSound')}
+              sublabel={t('settings.saveSoundSub')}
+              onPress={() => handleSaveSoundToggle(!saveSound)}
+              trailing={
+                <Switch
+                  value={saveSound}
+                  onValueChange={handleSaveSoundToggle}
+                  trackColor={{ false: colors.surfaceContainerHighest, true: colors.primary }}
+                  thumbColor={saveSound ? colors.onPrimary : colors.outline}
+                  accessibilityLabel={t('settings.saveSound')}
+                />
+              }
             />
           </View>
 

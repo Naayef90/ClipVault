@@ -1,6 +1,10 @@
 package com.clipboardsnippetboard.app
 
+import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.media.MediaPlayer
 import androidx.core.content.FileProvider
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
@@ -56,6 +60,23 @@ class LaunchActivityModule(
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         try { reactContext.startActivity(intent) } catch (_: Exception) { }
+    }
+
+    /** Short chime after saving a snippet. Silent when the phone is on silent or vibrate. */
+    @ReactMethod
+    fun playSaveSound() {
+        try {
+            val audio = reactContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            if (audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
+            val attrs = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+            val player = MediaPlayer.create(reactContext, R.raw.snippet_saved, attrs, audio.generateAudioSessionId())
+                ?: return
+            player.setOnCompletionListener { it.release() }
+            player.start()
+        } catch (_: Exception) { }
     }
 
     /** Sends Snippy to the background, e.g. after an unlock-and-copy from the widget. */

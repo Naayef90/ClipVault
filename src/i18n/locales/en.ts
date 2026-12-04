@@ -169,6 +169,8 @@ const en = {
     languageRestartTitle: 'Restart Snippy',
     languageRestartMessage: 'Snippy will restart to apply the language.',
     restartNow: 'Restart',
+    saveSound: 'Sound on save',
+    saveSoundSub: 'Play a short chime when you save a new snippet',
     securitySection: 'Security',
     appLock: 'App lock',
     appLockSub: 'Ask for fingerprint, face or PIN to open Snippy',
@@ -184,7 +186,7 @@ const en = {
     widgetSection: 'Home screen widget',
     widgetSizes: 'Many widget sizes available',
     widgetSizesSub:
-      'From a small single snippet to a full-page list. Long-press your home screen → "Widgets" → search "Snippy" to pick one.',
+      'From a slim one-row strip to a full-page list. Long-press your home screen → "Widgets" → search "Snippy" to pick one.',
     dataSection: 'Data',
     stored: 'Snippets Stored',
     export: 'Export All Snippets',

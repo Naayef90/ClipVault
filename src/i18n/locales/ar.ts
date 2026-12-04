@@ -170,6 +170,8 @@ const ar = {
     languageRestartTitle: 'إعادة تشغيل Snippy',
     languageRestartMessage: 'ستتم إعادة تشغيل Snippy لتطبيق اللغة.',
     restartNow: 'إعادة التشغيل',
+    saveSound: 'صوت عند الحفظ',
+    saveSoundSub: 'تشغيل نغمة قصيرة عند حفظ مقتطف جديد',
     securitySection: 'الأمان',
     appLock: 'قفل التطبيق',
     appLockSub: 'طلب البصمة أو الوجه أو رمز PIN لفتح Snippy',
@@ -185,7 +187,7 @@ const ar = {
     widgetSection: 'أداة الشاشة الرئيسية',
     widgetSizes: 'تتوفر أحجام متعددة للأداة',
     widgetSizesSub:
-      'من مقتطف واحد صغير إلى قائمة بحجم الشاشة. اضغط مطولًا على الشاشة الرئيسية ← "الأدوات" ← ابحث عن "Snippy" لاختيار واحدة.',
+      'من شريط بصف واحد إلى قائمة بحجم الشاشة. اضغط مطولًا على الشاشة الرئيسية ← "الأدوات" ← ابحث عن "Snippy" لاختيار واحدة.',
     dataSection: 'البيانات',
     stored: 'المقتطفات المحفوظة',
     export: 'تصدير كل المقتطفات',

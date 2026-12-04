@@ -34,6 +34,7 @@ interface LaunchActivityInterface {
   moveToBack(): void;
   openApp(url: string): void;
   getInstalledApps(packages: string[]): Promise<InstalledApp[]>;
+  playSaveSound(): void;
 }
 
 export const AndroidToast: AndroidToastInterface =
@@ -48,6 +49,7 @@ export const LaunchActivity: LaunchActivityInterface =
     moveToBack: () => {},
     openApp: () => {},
     getInstalledApps: async () => [],
+    playSaveSound: () => {},
   };
 
 /** Every string the native "Copy as…" popup shows, in the current language. */
