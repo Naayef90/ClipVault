@@ -4,9 +4,12 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.text.TextUtils
@@ -16,26 +19,51 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import java.io.File
 
 class CopyChoiceActivity : AppCompatActivity() {
 
-    private val colOrange    = Color.parseColor("#F97316")
-    private val colOrangeDk  = Color.parseColor("#EA580C")
-    private val colSheet     = Color.parseColor("#FFFFFF")
-    private val colOption    = Color.parseColor("#FFF7ED")
-    private val colTextDark   = Color.parseColor("#1C1208")
-    private val colTextMuted = Color.parseColor("#9A6A3A")
-    private val colSubtitle  = Color.parseColor("#EA580C")
-    private val colChevron   = Color.parseColor("#C2854A")
-    private val colBorder    = Color.parseColor("#33F97316")
-    private val colIconDim   = Color.parseColor("#1FF97316")
-    private val colIconHi    = Color.parseColor("#33F97316")
-    private val colRowHi     = Color.parseColor("#14F97316")
+    /** Material 3 roles, the same seed (#6750A4) as the app's theme (src/utils/theme.ts). */
+    private class Palette(
+        val dialog: Int,        // surfaceContainerHigh
+        val item: Int,          // surfaceContainerLow
+        val onSurface: Int,
+        val onSurfaceVariant: Int,
+        val primary: Int,
+        val tonal: Int,         // secondaryContainer
+        val onTonal: Int,       // onSecondaryContainer
+        val outline: Int,       // outlineVariant
+    )
+
+    private val light = Palette(
+        dialog = Color.parseColor("#ECE6F0"),
+        item = Color.parseColor("#F7F2FA"),
+        onSurface = Color.parseColor("#1D1B20"),
+        onSurfaceVariant = Color.parseColor("#49454F"),
+        primary = Color.parseColor("#6750A4"),
+        tonal = Color.parseColor("#E8DEF8"),
+        onTonal = Color.parseColor("#1D192B"),
+        outline = Color.parseColor("#CAC4D0"),
+    )
+
+    private val dark = Palette(
+        dialog = Color.parseColor("#2B2930"),
+        item = Color.parseColor("#1D1B20"),
+        onSurface = Color.parseColor("#E6E0E9"),
+        onSurfaceVariant = Color.parseColor("#CAC4D0"),
+        primary = Color.parseColor("#D0BCFF"),
+        tonal = Color.parseColor("#4A4458"),
+        onTonal = Color.parseColor("#E8DEF8"),
+        outline = Color.parseColor("#49454F"),
+    )
+
+    private lateinit var c: Palette
 
     private var strings: Bundle? = null
 
@@ -50,6 +78,11 @@ class CopyChoiceActivity : AppCompatActivity() {
             android.view.WindowManager.LayoutParams.MATCH_PARENT,
             android.view.WindowManager.LayoutParams.MATCH_PARENT
         )
+
+        // Follows the system light/dark setting, like the app.
+        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        c = if (night) dark else light
 
         val title    = intent.getStringExtra("title")    ?: ""
         val content  = intent.getStringExtra("content")  ?: ""
@@ -71,13 +104,28 @@ class CopyChoiceActivity : AppCompatActivity() {
         TypedValue.COMPLEX_UNIT_SP, v, resources.displayMetrics
     )
 
-    private fun roundRect(color: Int, radiusDp: Float, strokeColor: Int = Color.TRANSPARENT): GradientDrawable {
-        return GradientDrawable().apply {
+    private fun roundRect(color: Int, radiusDp: Float): GradientDrawable =
+        GradientDrawable().apply {
             setColor(color)
             cornerRadius = dp(radiusDp).toFloat()
-            if (strokeColor != Color.TRANSPARENT) setStroke(1, strokeColor)
         }
+
+    /** Background with the M3 pressed state layer (onSurface at 10%). */
+    private fun pressable(color: Int, radiusDp: Float): RippleDrawable {
+        val ripple = ColorStateList.valueOf((c.onSurface and 0x00FFFFFF) or 0x1A000000)
+        return RippleDrawable(ripple, roundRect(color, radiusDp), roundRect(Color.BLACK, radiusDp))
     }
+
+    private fun icon(res: Int, color: Int, sizeDp: Float) = ImageView(this).apply {
+        setImageDrawable(ContextCompat.getDrawable(this@CopyChoiceActivity, res))
+        imageTintList = ColorStateList.valueOf(color)
+        layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp))
+    }
+
+    private fun matchWrap(): LinearLayout.LayoutParams = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        LinearLayout.LayoutParams.WRAP_CONTENT
+    )
 
     // ── UI construction ─────────────────────────────────────────────────────
 
@@ -87,72 +135,38 @@ class CopyChoiceActivity : AppCompatActivity() {
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
-            setBackgroundColor(Color.parseColor("#99000000"))
+            setBackgroundColor(Color.parseColor("#52000000")) // M3 scrim, 32%
             setOnClickListener { finish() }
         }
 
-        val sheet = LinearLayout(this).apply {
+        // M3 dialog: centred, 28dp corners, 24dp padding.
+        val dialog = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = GradientDrawable().apply {
-                setColor(colSheet)
-                cornerRadii = floatArrayOf(
-                    dp(20f).toFloat(), dp(20f).toFloat(),
-                    dp(20f).toFloat(), dp(20f).toFloat(),
-                    0f, 0f, 0f, 0f
-                )
-            }
-            setOnClickListener { /* consume — don't dismiss */ }
+            background = roundRect(c.dialog, 28f)
+            elevation = dp(6f).toFloat()
+            setPadding(dp(24f), dp(24f), dp(24f), dp(16f))
+            isClickable = true // taps inside don't dismiss
         }
-
-        // Handle bar
-        sheet.addView(View(this).apply {
-            background = GradientDrawable().apply {
-                setColor(colOrange)
-                cornerRadius = dp(2f).toFloat()
-                alpha = 153
-            }
-            layoutParams = LinearLayout.LayoutParams(dp(36f), dp(4f)).apply {
-                gravity = Gravity.CENTER_HORIZONTAL
-                topMargin = dp(10f)
-                bottomMargin = dp(16f)
-            }
-        })
 
         // Title
-        sheet.addView(TextView(this).apply {
+        dialog.addView(TextView(this).apply {
             text = title.ifBlank { str("fallbackTitle", "Copy as…") }
-            setTextColor(colTextDark)
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(16f))
-            typeface = Typeface.DEFAULT_BOLD
-            maxLines = 1
+            setTextColor(c.onSurface)
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(22f))
+            maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(dp(20f), 0, dp(20f), dp(3f)) }
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            layoutParams = matchWrap().apply { bottomMargin = dp(8f) }
         })
 
-        // Subtitle
-        sheet.addView(TextView(this).apply {
+        // Supporting text
+        dialog.addView(TextView(this).apply {
             text = str("subtitle", "Choose what to copy to clipboard")
-            setTextColor(colSubtitle)
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(12f))
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(dp(20f), 0, dp(20f), dp(18f)) }
+            setTextColor(c.onSurfaceVariant)
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(14f))
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            layoutParams = matchWrap().apply { bottomMargin = dp(16f) }
         })
-
-        // Options card
-        val options = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = roundRect(colOption, 14f, colBorder)
-            clipToOutline = true
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(dp(14f), 0, dp(14f), dp(14f)) }
-        }
 
         val type = intent.getStringExtra("type") ?: "both"
         val hasText = type != "image" && content.isNotBlank()
@@ -160,123 +174,119 @@ class CopyChoiceActivity : AppCompatActivity() {
         val shareApps = intent.getStringArrayListExtra("shareApps") ?: arrayListOf()
 
         val rows = mutableListOf<View>()
-        if (hasText) rows += buildOption("📝", str("copyText", "Copy Text"), str("copyTextDesc", "Copy the text content only"), false) {
+        if (hasText) rows += buildOption(R.drawable.ic_popup_text, str("copyText", "Copy Text"), str("copyTextDesc", "Copy the text content only")) {
             copyText(content); toast(str("textCopied", "Text copied!")); finish()
         }
-        if (hasImage) rows += buildOption("🖼️", str("copyImage", "Copy Image"), str("copyImageDesc", "Copy the image only"), false) {
+        if (hasImage) rows += buildOption(R.drawable.ic_popup_image, str("copyImage", "Copy Image"), str("copyImageDesc", "Copy the image only")) {
             copyImage(imageUri); finish()
         }
         // Snippets without chosen apps keep the generic Share row; with apps,
-        // the app squares below (ending in "More…") replace it.
-        if (shareApps.isEmpty()) rows += buildOption("🔗", str("share", "Share…"), str("shareDesc", "Text + Image via share sheet"), true) {
+        // the app tiles below (ending in "More…") replace it.
+        if (shareApps.isEmpty()) rows += buildOption(R.drawable.ic_popup_share, str("share", "Share…"), str("shareDesc", "Text + Image via share sheet")) {
             shareSnippet(content, imageUri); finish()
         }
         rows.forEachIndexed { i, row ->
-            if (i > 0) options.addView(buildDivider())
-            options.addView(row)
+            (row.layoutParams as LinearLayout.LayoutParams).topMargin = if (i == 0) 0 else dp(8f)
+            dialog.addView(row)
         }
-        if (rows.isNotEmpty()) sheet.addView(options)
 
         if (shareApps.isNotEmpty()) {
             val dropsText = (intent.getStringArrayListExtra("dropsTextPackages") ?: arrayListOf()).toSet()
             val installed = shareApps.mapNotNull { ShareTargets.firstInstalled(this, it) }
-            sheet.addView(buildAppRow(installed, if (hasText) content else "", if (hasImage) imageUri else "", dropsText))
+            dialog.addView(buildAppRow(installed, if (hasText) content else "", if (hasImage) imageUri else "", dropsText))
         }
 
-        // Cancel
-        sheet.addView(TextView(this).apply {
+        // Actions: one text button, end-aligned.
+        val actions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+            layoutParams = matchWrap().apply { topMargin = dp(16f) }
+        }
+        actions.addView(TextView(this).apply {
             text = str("cancel", "Cancel")
-            setTextColor(colOrangeDk)
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(15f))
-            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(c.primary)
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(14f))
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             gravity = Gravity.CENTER
-            background = roundRect(colOption, 14f, colBorder)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(52f)
-            ).apply { setMargins(dp(14f), 0, dp(14f), dp(24f)) }
+            minWidth = dp(64f)
+            setPadding(dp(12f), 0, dp(12f), 0)
+            background = pressable(Color.TRANSPARENT, 20f)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(40f))
             setOnClickListener { finish() }
         })
+        dialog.addView(actions)
 
-        root.addView(sheet, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
+        // Scrolls on very small screens; width capped like an M3 dialog (max 560dp).
+        val scroller = ScrollView(this).apply {
+            isFillViewport = false
+            isVerticalScrollBarEnabled = false
+            addView(dialog)
+        }
+        val screenW = resources.displayMetrics.widthPixels
+        val width = minOf(screenW - dp(48f), dp(400f))
+        root.addView(scroller, FrameLayout.LayoutParams(
+            width,
             FrameLayout.LayoutParams.WRAP_CONTENT,
-            Gravity.BOTTOM
-        ))
+            Gravity.CENTER
+        ).apply { topMargin = dp(24f); bottomMargin = dp(24f) })
 
         return root
     }
 
     private fun buildOption(
-        emoji: String,
+        iconRes: Int,
         label: String,
         desc: String,
-        highlighted: Boolean,
         onClick: () -> Unit
     ): LinearLayout {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            setPadding(dp(14f), dp(14f), dp(14f), dp(14f))
-            if (highlighted) setBackgroundColor(colRowHi)
+            layoutParams = matchWrap()
+            minimumHeight = dp(64f)
+            setPaddingRelative(dp(12f), dp(10f), dp(8f), dp(10f))
+            background = pressable(c.item, 16f)
             setOnClickListener { onClick() }
         }
 
-        // Icon circle
+        // Icon in a tonal circle
         val iconWrap = FrameLayout(this).apply {
-            background = roundRect(if (highlighted) colIconHi else colIconDim, 10f)
-            layoutParams = LinearLayout.LayoutParams(dp(40f), dp(40f)).apply {
-                marginEnd = dp(12f)
-            }
+            background = roundRect(c.tonal, 20f)
+            layoutParams = LinearLayout.LayoutParams(dp(40f), dp(40f)).apply { marginEnd = dp(16f) }
         }
-        iconWrap.addView(TextView(this).apply {
-            text = emoji
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(18f))
-            gravity = Gravity.CENTER
-            layoutParams = FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-            )
+        iconWrap.addView(icon(iconRes, c.onTonal, 20f).apply {
+            layoutParams = FrameLayout.LayoutParams(dp(20f), dp(20f), Gravity.CENTER)
         })
         row.addView(iconWrap)
 
-        // Text
+        // Label + description
         val textCol = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         textCol.addView(TextView(this).apply {
             text = label
-            setTextColor(if (highlighted) colOrange else colTextDark)
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(14f))
-            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(c.onSurface)
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(16f))
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         })
         textCol.addView(TextView(this).apply {
             text = desc
-            setTextColor(colTextMuted)
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(11f))
+            setTextColor(c.onSurfaceVariant)
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(14f))
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         })
         row.addView(textCol)
 
-        // Chevron
-        row.addView(TextView(this).apply {
-            text = if (window.decorView.layoutDirection == View.LAYOUT_DIRECTION_RTL || intent.getBooleanExtra("rtl", false)) "‹" else "›"
-            setTextColor(if (highlighted) colOrange else colChevron)
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(22f))
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginStart = dp(8f) }
+        // Chevron (mirrors itself in RTL)
+        row.addView(icon(R.drawable.ic_popup_chevron, c.onSurfaceVariant, 24f).apply {
+            (layoutParams as LinearLayout.LayoutParams).marginStart = dp(8f)
         })
 
         return row
     }
 
-    /** "Share to" label plus a row of app squares and a final "More…" square. */
+    /** "Share to" label plus a row of app tiles and a final "More…" tile. */
     private fun buildAppRow(
         apps: List<ShareTargets.Installed>,
         content: String,
@@ -285,31 +295,26 @@ class CopyChoiceActivity : AppCompatActivity() {
     ): LinearLayout {
         val wrap = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(dp(14f), 0, dp(14f), dp(14f)) }
+            layoutParams = matchWrap().apply { topMargin = dp(16f) }
         }
         wrap.addView(TextView(this).apply {
             text = str("shareTo", "Share to")
-            setTextColor(colTextMuted)
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(12f))
-            typeface = Typeface.DEFAULT_BOLD
-            setPaddingRelative(dp(6f), 0, dp(6f), dp(8f))
+            setTextColor(c.onSurfaceVariant)
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(14f))
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            setPaddingRelative(dp(4f), 0, dp(4f), dp(8f))
         })
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
+            layoutParams = matchWrap()
         }
         apps.forEach { app ->
-            row.addView(buildAppSquare(app.label, app.icon, null) {
+            row.addView(buildAppSquare(app.label, app.icon) {
                 shareToApp(app, content, imageUri, app.packageName in dropsText)
             })
         }
-        row.addView(buildAppSquare(str("more", "More…"), null, "⋯") {
+        row.addView(buildAppSquare(str("more", "More…"), null) {
             shareSnippet(content, imageUri); finish()
         })
         wrap.addView(row)
@@ -318,14 +323,13 @@ class CopyChoiceActivity : AppCompatActivity() {
 
     private fun buildAppSquare(
         label: String,
-        icon: android.graphics.drawable.Drawable?,
-        glyph: String?,
+        appIcon: android.graphics.drawable.Drawable?,
         onClick: () -> Unit
     ): LinearLayout {
         val cell = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            background = roundRect(colOption, 14f, colBorder)
+            background = pressable(c.item, 16f)
             setPadding(dp(4f), dp(12f), dp(4f), dp(10f))
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                 marginStart = dp(4f); marginEnd = dp(4f)
@@ -333,42 +337,31 @@ class CopyChoiceActivity : AppCompatActivity() {
             contentDescription = label
             setOnClickListener { onClick() }
         }
-        if (icon != null) {
+        if (appIcon != null) {
             cell.addView(ImageView(this).apply {
-                setImageDrawable(icon)
+                setImageDrawable(appIcon)
                 layoutParams = LinearLayout.LayoutParams(dp(40f), dp(40f))
             })
         } else {
-            cell.addView(TextView(this).apply {
-                text = glyph ?: ""
-                gravity = Gravity.CENTER
-                setTextColor(colOrange)
-                setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(22f))
-                typeface = Typeface.DEFAULT_BOLD
-                background = roundRect(colIconHi, 20f)
+            val circle = FrameLayout(this).apply {
+                background = roundRect(c.tonal, 20f)
                 layoutParams = LinearLayout.LayoutParams(dp(40f), dp(40f))
+            }
+            circle.addView(icon(R.drawable.ic_popup_more, c.onTonal, 20f).apply {
+                layoutParams = FrameLayout.LayoutParams(dp(20f), dp(20f), Gravity.CENTER)
             })
+            cell.addView(circle)
         }
         cell.addView(TextView(this).apply {
             text = label
-            setTextColor(colTextDark)
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(11f))
+            setTextColor(c.onSurface)
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(12f))
             gravity = Gravity.CENTER
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(6f) }
+            layoutParams = matchWrap().apply { topMargin = dp(6f) }
         })
         return cell
-    }
-
-    private fun buildDivider() = View(this).apply {
-        setBackgroundColor(colBorder)
-        layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 1
-        ).apply { marginStart = dp(66f) }
     }
 
     // ── Actions ─────────────────────────────────────────────────────────────
