@@ -1,0 +1,36 @@
+Release notes ("What's new") for Snippy 2.2.0 — versionCode 17
+Paste into Play Console → release → Release notes. Limit: 500 characters per language.
+es-ES is new: add it only if your store listing has a Spanish translation, or Play will reject the extra language.
+
+------------------------------------------------------------------
+<en-US>
+• New: App lock. Protect Snippy with your fingerprint, face or a PIN
+• Snippy now speaks Arabic and Spanish. Change the language anytime in Settings
+• Quick share: pick up to 3 apps for a snippet, then send it from the widget in one tap
+• 1-row widgets now scroll and have a button to open the app
+• Redesigned "Copy as" dialog
+• A short chime when you save a new snippet (turn it off in Settings)
+• Performance and stability improvements
+</en-US>
+
+------------------------------------------------------------------
+<ar>
+• جديد: قفل التطبيق. احمِ Snippy ببصمة الإصبع أو الوجه أو رمز PIN
+• يدعم Snippy الآن العربية والإسبانية. غيّر اللغة في أي وقت من الإعدادات
+• المشاركة السريعة: اختر حتى 3 تطبيقات للمقتطف وأرسله من الأداة بضغطة واحدة
+• أدوات الصف الواحد أصبحت قابلة للتمرير مع زر لفتح التطبيق
+• تصميم جديد لنافذة "نسخ كـ"
+• نغمة قصيرة عند حفظ مقتطف جديد (يمكن إيقافها من الإعدادات)
+• تحسينات في الأداء والثبات
+</ar>
+
+------------------------------------------------------------------
+<es-ES>
+• Nuevo: Bloqueo de la app. Protege Snippy con tu huella, tu rostro o un PIN
+• Snippy ya está en árabe y español. Cambia el idioma cuando quieras en Ajustes
+• Compartir rápido: elige hasta 3 apps para un fragmento y envíalo desde el widget con un toque
+• Los widgets de 1 fila ahora se desplazan y tienen un botón para abrir la app
+• Nuevo diseño del diálogo "Copiar como"
+• Un sonido breve al guardar un fragmento nuevo (puedes desactivarlo en Ajustes)
+• Mejoras de rendimiento y estabilidad
+</es-ES>
